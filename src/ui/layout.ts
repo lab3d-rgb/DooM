@@ -19,12 +19,12 @@ const base: Layout = { name: "Producer", nav: "side", labels: true, views: [...A
 
 // Starting points. Any of them can be changed and saved under a new name.
 export const WORKSPACES: (Layout & { about: string; start: View; browser: boolean; keys: boolean })[] = [
-  { ...base, about: "Everything, in the order a song is made.", start: "arrange", browser: true, keys: false },
-  { ...base, name: "Songwriter", about: "Timeline, big tracks and a record button. For voice and instruments.", views: ["arrange", "mix", "master"], tools: ["undo", "redo", "tuner", "sounds"], lanes: "large", start: "arrange", browser: false, keys: false },
-  { ...base, name: "Beatmaker", about: "Clip grid, drum pads, sounds and keys.", views: ["session", "arrange", "sound", "mix"], tools: ["undo", "redo", "sounds", "keys"], start: "session", browser: true, keys: true },
-  { ...base, name: "Sound designer", about: "Synths, modulation and effects up front.", views: ["sound", "session", "code", "mix"], tools: ["undo", "redo", "sounds", "keys", "visualizer"], dock: "right", start: "sound", browser: true, keys: true },
-  { ...base, name: "Live and DJ", about: "Decks, clips and code.", views: ["dj", "session", "code"], tools: ["visualizer", "keys"], start: "dj", browser: false, keys: false },
-  { ...base, name: "Focus", about: "One view at a time and nothing else.", views: ["arrange", "session", "mix"], tools: ["undo", "redo"], labels: false, hints: false, editor: false, start: "arrange", browser: false, keys: false },
+  { ...base, about: "Tutto, nell'ordine in cui nasce un brano.", start: "arrange", browser: true, keys: false },
+  { ...base, name: "Songwriter", about: "Timeline, tracce grandi e tasto di registrazione. Per voce e strumenti.", views: ["arrange", "mix", "master"], tools: ["undo", "redo", "tuner", "sounds"], lanes: "large", start: "arrange", browser: false, keys: false },
+  { ...base, name: "Beatmaker", about: "Griglia clip, pad batteria, suoni e tasti.", views: ["session", "arrange", "sound", "mix"], tools: ["undo", "redo", "sounds", "keys"], start: "session", browser: true, keys: true },
+  { ...base, name: "Sound designer", about: "Synth, modulazione ed effetti in primo piano.", views: ["sound", "session", "code", "mix"], tools: ["undo", "redo", "sounds", "keys", "visualizer"], dock: "right", start: "sound", browser: true, keys: true },
+  { ...base, name: "Live and DJ", about: "Deck, clip e codice.", views: ["dj", "session", "code"], tools: ["visualizer", "keys"], start: "dj", browser: false, keys: false },
+  { ...base, name: "Focus", about: "Una scheda alla volta e nient'altro.", views: ["arrange", "session", "mix"], tools: ["undo", "redo"], labels: false, hints: false, editor: false, start: "arrange", browser: false, keys: false },
 ];
 
 const KEY = "openprod-layout", SAVED = "openprod-workspaces";

@@ -20,12 +20,12 @@ const asked = new Set<string>(), waiting = new Map<string, Set<string>>(); // re
 let host: Host | null = null, guest: Guest | null = null, me = "", people: Person[] = [], timer = 0, ticks = 0, opened = 0, known = "", dialog: HTMLDialogElement | null = null;
 let held: (() => void)[] = [], pressing = false, playAlong = false, quiet = false, clock = 0, best = Infinity;
 
-const myName = () => localStorage.getItem(NAME) || "Someone";
+const myName = () => localStorage.getItem(NAME) || "Qualcuno";
 const short = (v: unknown, n = 40) => (typeof v === "string" ? v.slice(0, n) : "");
 export const sharing = () => !!host || !!guest;
 export const others = () => people.filter((p) => p.id !== me);
 // Marks of the people who are on a track right now.
-export const whoIsOn = (track: string) => others().filter((p) => p.track === track).map((p) => h("span", { class: "who", style: `--hue:${p.hue}`, title: `${p.name} is here` }, p.name.slice(0, 1).toUpperCase()));
+export const whoIsOn = (track: string) => others().filter((p) => p.track === track).map((p) => h("span", { class: "who", style: `--hue:${p.hue}`, title: `${p.name} è qui` }, p.name.slice(0, 1).toUpperCase()));
 
 // ---------- the open song ----------
 
@@ -69,7 +69,7 @@ async function give(to: string, ids: string[]) {
 
 async function took(id: string, blob: Blob) {
   asked.delete(id);
-  try { await app.addSample(blob, id); } catch { toast("A recording from someone else could not be read", "error"); return; }
+  try { await app.addSample(blob, id); } catch { toast("Impossibile leggere una registrazione di un altro partecipante", "error"); return; }
   app.engine.resync();
   redraw();
   for (const to of waiting.get(id) ?? []) void lines.get(to)?.file(id, blob);
@@ -93,11 +93,11 @@ function hear(from: string, raw: unknown) {
   if (host) {
     const p = people.find((x) => x.id === from);
     if (m.t === "hi" && !p) {
-      people.push({ id: from, name: short(m.name) || "Someone", hue: [200, 330, 90, 40, 270, 160][lines.size % 6], track: "", view: "" });
+      people.push({ id: from, name: short(m.name) || "Qualcuno", hue: [200, 330, 90, 40, 270, 160][lines.size % 6], track: "", view: "" });
       tell({ t: "you", id: from }, from);
       host.welcome(from);
       tell({ t: "people", list: people });
-      toast(`${people[people.length - 1].name} joined`);
+      toast(`${people[people.length - 1].name} è entrato`);
       show();
     } else if (!p) return;
     else if (m.t === "here") { Object.assign(p, { name: short(m.name) || p.name, track: short(m.track, 80), view: short(m.view, 20) }); tell({ t: "people", list: people }); redraw(); paint?.(); }
@@ -105,7 +105,7 @@ function hear(from: string, raw: unknown) {
     else if (m.t === "play" || m.t === "stop") tell(m, undefined, from);
   } else {
     if (m.t === "you") { me = m.id; guest = new Guest(me, desk, (e) => tell(e)); }
-    else if (m.t === "people" && Array.isArray(m.list)) { people = m.list.slice(0, 50).map((x) => ({ id: short(x.id), name: short(x.name) || "Someone", hue: Number(x.hue) || 0, track: short(x.track, 80), view: short(x.view, 20) })); redraw(); paint?.(); }
+    else if (m.t === "people" && Array.isArray(m.list)) { people = m.list.slice(0, 50).map((x) => ({ id: short(x.id), name: short(x.name) || "Qualcuno", hue: Number(x.hue) || 0, track: short(x.track, 80), view: short(x.view, 20) })); redraw(); paint?.(); }
     else if (m.t === "time" && m.host !== undefined) {
       // The quickest answer tells the difference between the two clocks best.
       const trip = now - m.at;
@@ -132,7 +132,7 @@ app.onTransport = (playing, now) => {
 };
 
 function tick() {
-  if (app.opened !== opened) { leave("You opened another song, so you left the shared one."); return; }
+  if (app.opened !== opened) { leave("Hai aperto un altro brano, quindi hai lasciato quello condiviso."); return; }
   ticks++;
   if (host) { host.flush(); if (ticks % 40 === 0) host.tell(); } else guest?.flush();
   if (guest && ticks % 25 === 1) tell({ t: "time", at: performance.now() });
@@ -144,7 +144,7 @@ function tick() {
   }
 }
 
-const release = () => { pressing = false; const l = held; held = []; for (const f of l) try { f(); } catch { leave("The other side sent something this version cannot read."); return; } };
+const release = () => { pressing = false; const l = held; held = []; for (const f of l) try { f(); } catch { leave("L'altro ha inviato dati che questa versione non sa leggere."); return; } };
 const press = () => { pressing = true; };
 const blurred = () => setTimeout(() => { if (late && !typing()) redraw(); });
 
@@ -161,13 +161,13 @@ function begin() {
 }
 
 function wire(id: string, line: Line) {
-  line.onMessage = (m) => { try { hear(id, m); } catch { host ? line.close() : leave("The other side sent something this version cannot read."); } };
+  line.onMessage = (m) => { try { hear(id, m); } catch { host ? line.close() : leave("L'altro ha inviato dati che questa versione non sa leggere."); } };
   line.wants = (file, size) => asked.has(file) && size < BIG;
   line.onFile = (file, blob) => void took(file, blob);
   line.onClose = () => {
     if (!lines.delete(id)) return;
-    if (host) { const p = people.find((x) => x.id === id); people = people.filter((x) => x.id !== id); if (p) toast(`${p.name} left`); tell({ t: "people", list: people }); show(); }
-    else leave("The connection ended. You keep a copy of the song.");
+    if (host) { const p = people.find((x) => x.id === id); people = people.filter((x) => x.id !== id); if (p) toast(`${p.name} è uscito`); tell({ t: "people", list: people }); show(); }
+    else leave("Connessione terminata. Conservi una copia del brano.");
   };
 }
 
@@ -205,17 +205,17 @@ let paint: (() => void) | null = null, count = 0;
 
 export function openTogether(code = "") {
   dialog?.close();
-  const d = dialog = h("dialog", { class: "song-dialog together", "aria-label": "Work together" }), body = h("div", { class: "stack" }), say = h("p", { role: "alert" });
+  const d = dialog = h("dialog", { class: "song-dialog together", "aria-label": "Lavorate insieme" }), body = h("div", { class: "stack" }), say = h("p", { role: "alert" });
   const far = h("input", { type: "checkbox", checked: localStorage.getItem(FAR) !== "0", onchange: () => localStorage.setItem(FAR, far.checked ? "1" : "0") });
-  const name = h("input", { value: localStorage.getItem(NAME) ?? "", maxLength: 40, placeholder: "Your name", "aria-label": "Your name", onchange: () => localStorage.setItem(NAME, name.value.trim()) });
+  const name = h("input", { value: localStorage.getItem(NAME) ?? "", maxLength: 40, placeholder: "Il tuo nome", "aria-label": "Il tuo nome", onchange: () => localStorage.setItem(NAME, name.value.trim()) });
   const box = (label: string, value: string) => h("div", { class: "song-line" }, h("input", { value, readOnly: true, "aria-label": label, onfocus: (e: Event) => (e.target as HTMLInputElement).select() }),
-    button("Copy", async (e) => { try { await navigator.clipboard.writeText(value); (e.target as HTMLElement).textContent = "Copied"; } catch { say.textContent = "Select the text and copy it by hand."; } }, { class: "primary" }));
-  const back = () => button("Back", () => { stopWaiting(); home(); }, { class: "ghost" });
+    button("Copia", async (e) => { try { await navigator.clipboard.writeText(value); (e.target as HTMLElement).textContent = "Copiato"; } catch { say.textContent = "Seleziona il testo e copialo a mano."; } }, { class: "primary" }));
+  const back = () => button("Indietro", () => { stopWaiting(); home(); }, { class: "ghost" });
   let open: Line | null = null; // a line nobody answered yet
   const stopWaiting = () => { const l = open; open = null; if (l) { l.onClose = () => {}; l.close(); } };
   const problem = (e: unknown, text: string) => { console.warn(e); say.textContent = text; };
 
-  const settings = () => h("label", { class: "far" }, far, h("span", null, "We are in different places", h("small", { class: "muted" }, "Asks a public Google server for your internet address, so your computers can find each other. Turn it off when you share one network. The song never goes there.")));
+  const settings = () => h("label", { class: "far" }, far, h("span", null, "Siamo in luoghi diversi", h("small", { class: "muted" }, "Chiede a un server pubblico Google il tuo indirizzo internet, così i computer si trovano. Disattivalo se siete sulla stessa rete. Il brano non passa di lì.")));
 
   const home = () => {
     say.textContent = "";
@@ -225,31 +225,31 @@ export function openTogether(code = "") {
       const who = h("div", { class: "stack" }, ...list());
       paint = () => { if (sharing()) who.replaceChildren(...list()); else home(); };
       body.replaceChildren(who,
-        h("label", { class: "far" }, h("input", { type: "checkbox", checked: playAlong, onchange: (e: Event) => { playAlong = (e.target as HTMLInputElement).checked; } }), h("span", null, "Play together", h("small", { class: "muted" }, "Play and stop on the timeline start and stop everyone who has this on."))),
-        h("div", { class: "row gap" }, host ? button("Invite someone else", ask, { class: "primary" }) : null, button("Leave", () => { leave(host ? "You stopped sharing" : "You left. You keep a copy of the song."); }, {})),
-        h("p", { class: "muted sm" }, host ? "Everyone is connected to you, so the shared song ends when you close this page. Each person keeps a copy." : "Your changes go to everyone right away. Undo takes back only your own."));
+        h("label", { class: "far" }, h("input", { type: "checkbox", checked: playAlong, onchange: (e: Event) => { playAlong = (e.target as HTMLInputElement).checked; } }), h("span", null, "Riproduzione insieme", h("small", { class: "muted" }, "Avvio e arresto della timeline valgono per tutti quelli che hanno attivato questa opzione."))),
+        h("div", { class: "row gap" }, host ? button("Invita un'altra persona", ask, { class: "primary" }) : null, button("Esci", () => { leave(host ? "Hai interrotto la condivisione" : "Sei uscito. Conservi una copia del brano."); }, {})),
+        h("p", { class: "muted sm" }, host ? "Tutti sono collegati a te: la condivisione termina quando chiudi la pagina. Ognuno conserva una copia." : "Le tue modifiche arrivano subito a tutti. Annulla riguarda solo le tue."));
       return;
     }
     paint = null;
-    body.replaceChildren(h("p", { class: "muted" }, "Open one song on several computers and change it at the same time. You are joined directly, without a server or an account."),
+    body.replaceChildren(h("p", { class: "muted" }, "Apri un brano su più computer e modificatelo insieme. Il collegamento è diretto, senza server né account."),
       name, settings(),
-      h("div", { class: "row gap" }, button("Invite someone", ask, { class: "primary" }), button("I have an invite", () => enter())),
-      h("p", { class: "muted sm" }, "Only invite people you trust with the song and its recordings. Some office and school networks block direct connections."));
+      h("div", { class: "row gap" }, button("Invita qualcuno", ask, { class: "primary" }), button("Ho un invito", () => enter())),
+      h("p", { class: "muted sm" }, "Invita solo persone a cui affidi il brano e le registrazioni. Alcune reti di uffici e scuole bloccano le connessioni dirette."));
   };
 
   async function ask() {
     localStorage.setItem(NAME, name.value.trim());
     say.textContent = "";
-    body.replaceChildren(h("p", { class: "muted" }, "Making an invite..."));
+    body.replaceChildren(h("p", { class: "muted" }, "Creo l'invito..."));
     try {
-      const it = await invite(far.checked), reply = h("textarea", { rows: 3, placeholder: "Paste the reply here", "aria-label": "The reply" });
+      const it = await invite(far.checked), reply = h("textarea", { rows: 3, placeholder: "Incolla qui la risposta", "aria-label": "La risposta" });
       if (dialog !== d) { it.line.close(); return; }
       open = it.line;
       const connect = async () => {
         const c = codeIn(reply.value, "reply");
-        if (!c) { say.textContent = "That does not look like a reply. It starts with OPR."; return; }
-        try { await it.accept(c); say.textContent = "Connecting..."; setTimeout(() => { if (open === it.line && dialog === d) say.textContent = "No connection yet. Check that both of you still have this window open. If it stays like this, a network in between blocks it."; }, 15000); }
-        catch (e) { problem(e, "That reply does not fit this invite. Make a new invite and try again."); }
+        if (!c) { say.textContent = "Non sembra una risposta. Deve iniziare con OPR."; return; }
+        try { await it.accept(c); say.textContent = "Connessione..."; setTimeout(() => { if (open === it.line && dialog === d) say.textContent = "Ancora nessuna connessione. Controllate di avere entrambi questa finestra aperta. Se resta così, una rete la blocca."; }, 15000); }
+        catch (e) { problem(e, "La risposta non corrisponde a questo invito. Creane uno nuovo e riprova."); }
       };
       reply.addEventListener("input", () => { if (codeIn(reply.value, "reply")) void connect(); });
       it.line.onOpen = () => {
@@ -260,36 +260,36 @@ export function openTogether(code = "") {
         wire(id, it.line);
         home();
       };
-      it.line.onClose = () => { if (open === it.line) { open = null; problem("closed", "The connection did not work. Make a new invite and try again."); } };
+      it.line.onClose = () => { if (open === it.line) { open = null; problem("closed", "Connessione fallita. Crea un nuovo invito e riprova."); } };
       body.replaceChildren(h("ol", { class: "steps" },
-        h("li", null, h("strong", null, "Send them this link"), box("Invite link", `${location.protocol === "app:" ? SITE : location.href.split("#")[0]}#join=${it.code}`)),
-        h("li", null, h("strong", null, "They open it and send you a reply"), h("p", { class: "muted sm" }, "Keep this window open. An invite works for one person.")),
-        h("li", null, h("strong", null, "Paste their reply"), reply)), h("div", { class: "row gap" }, button("Connect", connect, { class: "primary" }), back()));
-    } catch (e) { home(); problem(e, "This browser could not make an invite."); }
+        h("li", null, h("strong", null, "Invia questo link"), box("Link di invito", `${location.protocol === "app:" ? SITE : location.href.split("#")[0]}#join=${it.code}`)),
+        h("li", null, h("strong", null, "L'altra persona lo apre e ti invia una risposta"), h("p", { class: "muted sm" }, "Tieni aperta la finestra. Un invito vale per una persona.")),
+        h("li", null, h("strong", null, "Incolla la sua risposta"), reply)), h("div", { class: "row gap" }, button("Collega", connect, { class: "primary" }), back()));
+    } catch (e) { home(); problem(e, "Il browser non riesce a creare l'invito."); }
   }
 
   function enter(first = "") {
     say.textContent = "";
-    const field = h("textarea", { rows: 3, placeholder: "Paste the invite link here", "aria-label": "The invite", value: first });
-    body.replaceChildren(name, settings(), field, h("div", { class: "row gap" }, button("Make my reply", async () => {
+    const field = h("textarea", { rows: 3, placeholder: "Incolla qui il link di invito", "aria-label": "L'invito", value: first });
+    body.replaceChildren(name, settings(), field, h("div", { class: "row gap" }, button("Crea la mia risposta", async () => {
       localStorage.setItem(NAME, name.value.trim());
       const c = codeIn(field.value, "invite");
-      if (!c) { say.textContent = "That does not look like an invite. Paste the whole link."; return; }
+      if (!c) { say.textContent = "Non sembra un invito. Incolla il link completo."; return; }
       if (sharing()) leave();
-      say.textContent = "Making your reply...";
+      say.textContent = "Creo la risposta...";
       try {
         const it = await join(c, far.checked);
         if (dialog !== d) { it.line.close(); return; }
         say.textContent = "";
         open = it.line;
-        it.line.onOpen = () => { open = null; lines.set("host", it.line); wire("host", it.line); begin(); tell({ t: "hi", name: myName() }); toast("Connected. The song is on its way."); d.close(); };
-        it.line.onClose = () => { if (open === it.line) { open = null; problem("closed", "The connection did not work. Ask for a new invite."); } };
-        body.replaceChildren(h("ol", { class: "steps" }, h("li", null, h("strong", null, "Send this reply back"), box("Your reply", it.reply)), h("li", null, h("strong", null, "Wait here"), h("p", { class: "muted sm" }, "The song opens when they paste it. Your own song stays saved on this device."))), back());
-      } catch (e) { problem(e, "That invite could not be read. Ask for a new one."); }
+        it.line.onOpen = () => { open = null; lines.set("host", it.line); wire("host", it.line); begin(); tell({ t: "hi", name: myName() }); toast("Collegato. Il brano sta arrivando."); d.close(); };
+        it.line.onClose = () => { if (open === it.line) { open = null; problem("closed", "Connessione fallita. Chiedi un nuovo invito."); } };
+        body.replaceChildren(h("ol", { class: "steps" }, h("li", null, h("strong", null, "Rimanda questa risposta"), box("La tua risposta", it.reply)), h("li", null, h("strong", null, "Attendi qui"), h("p", { class: "muted sm" }, "Il brano si apre quando l'altro la incolla. Il tuo resta salvato su questo dispositivo."))), back());
+      } catch (e) { problem(e, "Invito illeggibile. Chiedine uno nuovo."); }
     }, { class: "primary" }), back()));
   }
 
-  d.append(h("div", { class: "song-line" }, h("h2", null, "Work together"), button(icon("x"), () => d.close(), { class: "ghost", title: "Close" })), say, body);
+  d.append(h("div", { class: "song-line" }, h("h2", null, "Lavorate insieme"), button(icon("x"), () => d.close(), { class: "ghost", title: "Chiudi" })), say, body);
   d.onclose = () => { stopWaiting(); d.remove(); if (dialog === d) { dialog = null; paint = null; } };
   if (code) enter(code); else home();
   document.body.append(d);

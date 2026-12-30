@@ -24,8 +24,8 @@ let scroll = { clip: "", x: 0, y: -1 };
 export function clipEditor(): HTMLElement {
   const t = app.track;
   const clip = t && app.selClip ? clipOf(t, app.selClip) : null;
-  if (!t || !clip) return h("div", { class: "empty col" }, icon("piano"), h("strong", null, "No clip selected"),
-    h("span", null, app.view === "arrange" ? "Click a block on the timeline to edit it, or double-click an empty spot to make one." : "Click a clip to edit it, or an empty slot to make one."));
+  if (!t || !clip) return h("div", { class: "empty col" }, icon("piano"), h("strong", null, "Nessuna clip selezionata"),
+    h("span", null, app.view === "arrange" ? "Clicca un blocco sulla timeline per modificarlo, o fai doppio clic in un punto vuoto per crearne uno." : "Clicca una clip per modificarla, o uno slot vuoto per crearne una."));
   return clip.audio ? audioEditor(t, clip) : roll(t, clip);
 }
 
@@ -35,7 +35,7 @@ function roll(t: Track, clip: Clip): HTMLElement {
   const key = app.project.key ?? { root: 0, scale: "chromatic" }, keyed = !drums && key.scale !== "chromatic";
   for (const n of chosen) if (!clip.notes.includes(n)) chosen.delete(n);
 
-  const cv = h("canvas", { class: "roll" }), vel = h("canvas", { class: "vel" }), space = h("div", { class: "roll-space" }), wrap = h("div", { class: "roll-wrap", tabIndex: 0, "aria-label": `Notes in ${clip.name}` }, cv, space);
+  const cv = h("canvas", { class: "roll" }), vel = h("canvas", { class: "vel" }), space = h("div", { class: "roll-space" }), wrap = h("div", { class: "roll-wrap", tabIndex: 0, "aria-label": `Note in ${clip.name}` }, cv, space);
   // Bars in the clip count from its start, in the signature of the place it plays.
   const sig = app.engine.mode === "arrange" ? barAt(app.project, t.lane.find((pl) => pl.clip === clip.id)?.start ?? 0).sig : app.project.sig, BAR = barLen(sig), UNIT = 4 / sig[1];
   const ppb = () => Math.max(ed.px, (wrap.clientWidth - KEYS - 2) / clip.len);
@@ -232,7 +232,7 @@ function roll(t: Track, clip: Clip): HTMLElement {
   const el = h("div", { class: "editor" });
   editArea("roll", {
     copy, cut: () => { copy(); if (chosen.size) { begin(); drop([...chosen]); end(); } }, delete: () => { if (chosen.size) { begin(); drop([...chosen]); end(); } },
-    paste: () => { if (board.length) place(board, snap(headBeat(), false, Math.floor)); else toast("Copy some notes first"); },
+    paste: () => { if (board.length) place(board, snap(headBeat(), false, Math.floor)); else toast("Prima copia alcune note"); },
     all: () => { for (const n of clip.notes) chosen.add(n); draw(); }, none: () => { chosen.clear(); draw(); },
     duplicate: () => { if (!chosen.size) return; const l = [...chosen], a = Math.min(...l.map((n) => n.t)), b = Math.max(...l.map((n) => n.t + n.d)), span = Math.ceil((b - a) / ed.grid - 1e-6) * ed.grid; place(l.map((n) => ({ ...n, t: n.t - a })), a + span); },
   }, el);
@@ -261,34 +261,34 @@ function roll(t: Track, clip: Clip): HTMLElement {
   const toolBtn = (tool: "draw" | "select", ic: "pencil" | "pointer", title: string) => button(icon(ic), () => { ed.tool = tool; keep(); app.render(); }, { class: `sm ${ed.tool === tool ? "on" : ""}`, title });
   const setKey = (k: Partial<typeof key>) => { app.checkpoint(); app.project.key = { root: key.root, scale: key.scale === "chromatic" && k.root !== undefined ? "minor" : key.scale, ...k }; app.changed({ audio: true }); };
   const toolbar = h("div", { class: "toolbar" },
-    h("div", { class: "seg" }, toolBtn("draw", "pencil", drums ? "Draw: click to add or remove hits" : "Draw: click to add, drag to set the length"), toolBtn("select", "pointer", "Select: drag a box around notes")),
-    h("input", { class: "name-in", value: clip.name, "aria-label": "Clip name", onchange: (e: Event) => edit((c) => { c.name = (e.target as HTMLInputElement).value; }) }),
-    h("label", null, "Length ", select(String(clip.len), lens.map((v) => [v, Math.abs(Number(v) / BAR - Math.round(Number(v) / BAR)) < 1e-6 ? `${Math.round(Number(v) / BAR)} bar${Number(v) > BAR ? "s" : ""}` : `${Number(v)} beat${v === "1" ? "" : "s"}`] as [string, string]), (v) => setLen(Number(v)))),
-    h("label", null, "Grid ", select(String(ed.grid), [["1", "1/4"], ["0.5", "1/8"], ["0.25", "1/16"], ["0.125", "1/32"], ["0.3333333333", "1/8T"], ["0.1666666667", "1/16T"]], (v) => { ed.grid = Number(v); keep(); draw(); })),
+    h("div", { class: "seg" }, toolBtn("draw", "pencil", drums ? "Disegna: clic per aggiungere o togliere colpi" : "Disegna: clic per aggiungere, trascina per la durata"), toolBtn("select", "pointer", "Seleziona: trascina un riquadro attorno alle note")),
+    h("input", { class: "name-in", value: clip.name, "aria-label": "Nome della clip", onchange: (e: Event) => edit((c) => { c.name = (e.target as HTMLInputElement).value; }) }),
+    h("label", null, "Durata ", select(String(clip.len), lens.map((v) => [v, Math.abs(Number(v) / BAR - Math.round(Number(v) / BAR)) < 1e-6 ? `${Math.round(Number(v) / BAR)} battut${Number(v) > BAR ? "e" : "a"}` : `${Number(v)} temp${v === "1" ? "o" : "i"}`] as [string, string]), (v) => setLen(Number(v)))),
+    h("label", null, "Griglia ", select(String(ed.grid), [["1", "1/4"], ["0.5", "1/8"], ["0.25", "1/16"], ["0.125", "1/32"], ["0.3333333333", "1/8T"], ["0.1666666667", "1/16T"]], (v) => { ed.grid = Number(v); keep(); draw(); })),
     drums ? null : h("div", { class: "key-tools" },
-      h("label", { title: "The key of the song. Its notes are shaded" }, "Key ", select(String(key.root), ROOTS.map((r, i) => [String(i), r] as [string, string]), (v) => setKey({ root: Number(v) }), "xs"),
+      h("label", { title: "La tonalità del brano. Le sue note sono ombreggiate" }, "Tonalità ", select(String(key.root), ROOTS.map((r, i) => [String(i), r] as [string, string]), (v) => setKey({ root: Number(v) }), "xs"),
         select(key.scale, Object.keys(SCALES).map((k) => [k, SCALE_LABEL[k]] as [string, string]), (v) => setKey({ scale: v }), "xs")),
-      button("Stay in key", () => { ed.snapKey = !ed.snapKey; if (ed.snapKey && !keyed) setKey({ scale: "minor" }); else app.render(); keep(); }, { class: `sm ${ed.snapKey && keyed ? "on" : ""}`, title: "Notes you draw or move land on the key" }),
-      h("label", { title: "Draw a whole chord with one click" }, "Chord ", select(ed.chord, [["", "Off"], ...CHORDS.map(([id, l]) => [id, l] as [string, string])], (v) => { ed.chord = v; ed.tool = "draw"; keep(); app.render(); }, "xs"))),
-    button("Quantize", quantize, { class: "sm", title: "Move notes to the grid. Works on the selection, or on all notes" }),
-    button(h("span", null, "More", icon("down")), (e) => {
+      button("Resta in tonalità", () => { ed.snapKey = !ed.snapKey; if (ed.snapKey && !keyed) setKey({ scale: "minor" }); else app.render(); keep(); }, { class: `sm ${ed.snapKey && keyed ? "on" : ""}`, title: "Le note disegnate o spostate restano in tonalità" }),
+      h("label", { title: "Disegna un accordo intero con un clic" }, "Accordo ", select(ed.chord, [["", "No"], ...CHORDS.map(([id, l]) => [id, l] as [string, string])], (v) => { ed.chord = v; ed.tool = "draw"; keep(); app.render(); }, "xs"))),
+    button("Quantizza", quantize, { class: "sm", title: "Allinea le note alla griglia: la selezione o tutte le note" }),
+    button(h("span", null, "Altro", icon("down")), (e) => {
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
       popMenu(r.left, r.bottom + 4, [
-        { label: "Quantize halfway", run: () => { ed.strength = 0.5; quantize(); ed.strength = 1; } },
-        { label: "Humanize", hint: "timing and velocity", run: () => change((n) => { n.t = Math.max(0, n.t + (Math.random() - 0.5) * 0.05); n.v = Math.min(1, Math.max(0.1, n.v + (Math.random() - 0.5) * 0.16)); }) },
-        !drums && { label: "Legato", hint: "fill the gaps", run: () => { const at = [...new Set(clip.notes.map((n) => n.t))].sort((a, b) => a - b); change((n) => { n.d = (at.find((x) => x > n.t + 1e-6) ?? clip.len) - n.t; }); } },
-        !drums && { label: "Octave up", hint: "Shift+\u2191", run: () => change((n) => { n.p = Math.min(hi, n.p + 12); }) },
-        !drums && { label: "Octave down", hint: "Shift+\u2193", run: () => change((n) => { n.p = Math.max(lo, n.p - 12); }) },
-        !drums && keyed && { label: "Move onto the key", run: () => change((n) => { let d = 0; while (!inScale(n.p + d, key.root, key.scale)) d = d > 0 ? -d : 1 - d; n.p += d; }) },
-        { label: "Reverse", run: () => change((n) => { n.t = Math.max(0, clip.len - n.t - n.d); }) },
-        { label: "Double the clip", hint: "repeat its notes", run: () => { const l = clip.len; app.checkpoint(); clip.notes.push(...clip.notes.map((n) => ({ ...n, t: n.t + l }))); clip.len *= 2; app.changed(); } },
+        { label: "Quantizza a metà", run: () => { ed.strength = 0.5; quantize(); ed.strength = 1; } },
+        { label: "Umanizza", hint: "tempo e velocity", run: () => change((n) => { n.t = Math.max(0, n.t + (Math.random() - 0.5) * 0.05); n.v = Math.min(1, Math.max(0.1, n.v + (Math.random() - 0.5) * 0.16)); }) },
+        !drums && { label: "Legato", hint: "riempie i vuoti", run: () => { const at = [...new Set(clip.notes.map((n) => n.t))].sort((a, b) => a - b); change((n) => { n.d = (at.find((x) => x > n.t + 1e-6) ?? clip.len) - n.t; }); } },
+        !drums && { label: "Ottava su", hint: "Shift+\u2191", run: () => change((n) => { n.p = Math.min(hi, n.p + 12); }) },
+        !drums && { label: "Ottava giù", hint: "Shift+\u2193", run: () => change((n) => { n.p = Math.max(lo, n.p - 12); }) },
+        !drums && keyed && { label: "Porta in tonalità", run: () => change((n) => { let d = 0; while (!inScale(n.p + d, key.root, key.scale)) d = d > 0 ? -d : 1 - d; n.p += d; }) },
+        { label: "Inverti", run: () => change((n) => { n.t = Math.max(0, clip.len - n.t - n.d); }) },
+        { label: "Raddoppia la clip", hint: "ripete le note", run: () => { const l = clip.len; app.checkpoint(); clip.notes.push(...clip.notes.map((n) => ({ ...n, t: n.t + l }))); clip.len *= 2; app.changed(); } },
         "line",
-        { label: "Export as MIDI", run: () => download(`${clip.name}.mid`, writeSmf({ ppq: 480, bpm: app.project.bpm, sig: app.project.sig, tracks: [{ name: clip.name, notes: clip.notes }] }), "audio/midi") },
-        { label: "Clear all notes", bad: true, run: () => { begin(); drop(clip.notes); end(); } },
+        { label: "Esporta come MIDI", run: () => download(`${clip.name}.mid`, writeSmf({ ppq: 480, bpm: app.project.bpm, sig: app.project.sig, tracks: [{ name: clip.name, notes: clip.notes }] }), "audio/midi") },
+        { label: "Cancella tutte le note", bad: true, run: () => { begin(); drop(clip.notes); end(); } },
       ]);
-    }, { class: "sm ghost", title: "More ways to change the notes" }),
+    }, { class: "sm ghost", title: "Altri modi di modificare le note" }),
     h("span", { class: "grow" }),
-    h("div", { class: "zoomer" }, button("-", () => { ed.px = Math.max(0, ppb() * 0.75); keep(); size(); draw(); }, { class: "xs ghost", title: "Zoom out" }), button("Fit", () => { ed.px = 0; keep(); size(); draw(); }, { class: "xs ghost", title: "Show the whole clip" }), button("+", () => { ed.px = Math.min(400, ppb() * 1.33); keep(); size(); draw(); }, { class: "xs ghost", title: "Zoom in (Ctrl + scroll)" })));
+    h("div", { class: "zoomer" }, button("-", () => { ed.px = Math.max(0, ppb() * 0.75); keep(); size(); draw(); }, { class: "xs ghost", title: "Riduci" }), button("Adatta", () => { ed.px = 0; keep(); size(); draw(); }, { class: "xs ghost", title: "Mostra l'intera clip" }), button("+", () => { ed.px = Math.min(400, ppb() * 1.33); keep(); size(); draw(); }, { class: "xs ghost", title: "Ingrandisci (Ctrl + rotellina)" })));
 
   const head = h("div", { class: "playhead" });
   el.append(toolbar, h("div", { class: "roll-box" }, wrap, head), h("div", { class: "vel-wrap" }, vel));

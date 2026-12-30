@@ -73,43 +73,43 @@ export const djOut = {
   get level() { return prefs.level; }, set level(v: number) { prefs.level = v; level(); save(); },
 
   get label() {
-    if (prefs.mixer) return this.hardware ? "Mixing on your mixer" : "Mixer not connected";
-    if (prefs.phones === "off") return "Set up headphones";
-    return this.ready ? "Headphones on" : "Headphones not connected";
+    if (prefs.mixer) return this.hardware ? "Mix sul tuo mixer" : "Mixer non collegato";
+    if (prefs.phones === "off") return "Configura cuffie";
+    return this.ready ? "Cuffie attive" : "Cuffie non collegate";
   },
 
   open() {
     const body = h("div", { class: "outs" });
-    const d = h("dialog", { class: "song-dialog", "aria-label": "Headphones and outputs" },
-      h("div", { class: "song-line" }, h("h2", null, "Headphones and outputs"), button("Close", () => d.close())), body);
+    const d = h("dialog", { class: "song-dialog", "aria-label": "Cuffie e uscite" },
+      h("div", { class: "song-line" }, h("h2", null, "Cuffie e uscite"), button("Chiudi", () => d.close())), body);
     const draw = () => body.replaceChildren(...form());
     const set = (p: Partial<Prefs>) => { Object.assign(prefs, p); save(); this.route(); draw(); app.render(); };
     const place = (label: string, value: Target, pick: (t: Target) => void, extra: [Target, string][] = []) => {
       const list = [...extra, ...app.out.targets()];
-      if (!list.some(([t]) => t === value)) list.push([value, "Not connected right now"]);
+      if (!list.some(([t]) => t === value)) list.push([value, "Non collegato al momento"]);
       const s = select(value, list, pick);
       s.setAttribute("aria-label", label);
       return h("label", { class: "out-row" }, h("span", null, label), s,
-        button("Test", () => app.out.test(value === SPLIT ? "right" : value), { class: "sm", title: `Play three beeps through ${label}` }));
+        button("Prova", () => app.out.test(value === SPLIT ? "right" : value), { class: "sm", title: `Riproduci tre bip su ${label}` }));
     };
     const form = (): Node[] => {
       const n = app.out.channels, choice = (mixer: boolean, title: string, about: string) =>
         h("button", { class: `btn out-choice ${prefs.mixer === mixer ? "on" : ""}`, "aria-pressed": String(prefs.mixer === mixer), onclick: () => set({ mixer }) }, h("b", null, title), h("small", null, about));
       return [
         mainOutput(),
-        h("p", { class: "muted sm" }, n > 2 ? `This output has ${n} channels.`
-          : "This output has 2 channels. If your mixer or controller has more, choose it above. If it is chosen and still shows 2, see the DJ guide."),
+        h("p", { class: "muted sm" }, n > 2 ? `Questa uscita ha ${n} canali.`
+          : "Questa uscita ha 2 canali. Se il mixer o controller ne ha di più, sceglilo qui sopra. Se è già scelto e ne mostra 2, consulta la guida DJ."),
         h("div", { class: "out-choices" },
-          choice(false, "Mix on screen", "For DJ controllers and sound cards. OpenProd mixes and sends the headphone channel."),
-          choice(true, "Mix on my mixer", "Each deck gets its own channel. Use the faders, EQ and CUE buttons on the mixer.")),
+          choice(false, "Mixa sullo schermo", "Per controller DJ e schede audio. OpenProd mixa e invia il canale cuffie."),
+          choice(true, "Mixa sul mio mixer", "Ogni deck ha il suo canale. Usa fader, EQ e pulsanti CUE del mixer.")),
         ...(prefs.mixer ? [
           ...decks.map((_, i) => place(`Deck ${DECKS[i]}`, prefs.decks[i], (v) => set({ decks: prefs.decks.map((x, k) => (k === i ? v : x)) }))),
-          place("Studio and sampler", prefs.studio, (v) => set({ studio: v }), [["off", "Off"]]),
-          h("p", { class: "muted sm" }, this.hardware ? "Set these channels on the mixer to USB. The crossfader, channel faders and headphone buttons on screen are not used."
-            : `The decks are mixed on screen until every deck here has a connected output.${decks.length * 2 > n ? ` ${decks.length} decks need ${decks.length * 2} channels, and the main output has ${n}.` : ""}`),
+          place("Studio e sampler", prefs.studio, (v) => set({ studio: v }), [["off", "No"]]),
+          h("p", { class: "muted sm" }, this.hardware ? "Imposta questi canali del mixer su USB. Crossfader, fader e pulsanti cuffie sullo schermo non vengono usati."
+            : `I deck sono mixati sullo schermo finché ognuno non ha un'uscita collegata.${decks.length * 2 > n ? ` ${decks.length} decks need ${decks.length * 2} channels, and the main output has ${n}.` : ""}`),
         ] : [
-          place("Headphones", prefs.phones, (v) => set({ phones: v }), [["off", "Off"], [SPLIT, "Splitter cable: main left, headphones right"]]),
-          h("p", { class: "muted sm" }, "DJ controllers usually have the headphone jack on channels 3 and 4. Then press the headphone button on a deck to hear it before it goes to the speakers."),
+          place("Cuffie", prefs.phones, (v) => set({ phones: v }), [["off", "No"], [SPLIT, "Cavo sdoppiatore: principale a sinistra, cuffie a destra"]]),
+          h("p", { class: "muted sm" }, "Nei controller DJ le cuffie sono di solito sui canali 3 e 4. Premi il pulsante cuffie di un deck per ascoltarlo prima che vada alle casse."),
         ]),
       ];
     };
@@ -125,12 +125,12 @@ export const djOut = {
 export function mainOutput(): HTMLElement {
   const out = app.out, fail = (e: unknown) => toast(e instanceof Error ? e.message : String(e), "error");
   const show = async () => { try { const id = await out.ask(); if (id && out.canPickMain) await out.setMain(id); } catch (e) { fail(e); } };
-  const row = (...kids: Node[]) => h("div", { class: "out-row" }, h("span", null, "Main output"), ...kids);
-  if (!out.named) return row(button("Show my audio devices", show, { class: "sm", title: "The browser asks for the microphone first, because it hides device names until then. Nothing is recorded" }));
-  if (!out.canPickMain) return row(h("span", { class: "muted sm" }, "This browser plays through the system default output. Choose the device in your system's sound settings."));
-  const list: [string, string][] = [["", "System default"], ...out.devices.map((d): [string, string] => [d.id, d.name])];
-  if (!list.some(([id]) => id === out.main)) list.push([out.main, "Not connected right now"]);
+  const row = (...kids: Node[]) => h("div", { class: "out-row" }, h("span", null, "Uscita principale"), ...kids);
+  if (!out.named) return row(button("Mostra i miei dispositivi audio", show, { class: "sm", title: "Il browser chiede prima il microfono, altrimenti nasconde i nomi dei dispositivi. Non viene registrato nulla" }));
+  if (!out.canPickMain) return row(h("span", { class: "muted sm" }, "Questo browser usa l'uscita predefinita. Scegli il dispositivo nelle impostazioni audio del sistema."));
+  const list: [string, string][] = [["", "Predefinita di sistema"], ...out.devices.map((d): [string, string] => [d.id, d.name])];
+  if (!list.some(([id]) => id === out.main)) list.push([out.main, "Non collegato al momento"]);
   const s = select(out.main, list, (id) => out.setMain(id).catch(fail));
-  s.setAttribute("aria-label", "Main output");
+  s.setAttribute("aria-label", "Uscita principale");
   return row(s);
 }

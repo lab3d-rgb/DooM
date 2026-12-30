@@ -33,7 +33,7 @@ export function addTrack(kind: TrackType, undo = true) {
 
 export function addTrackMenu() {
   return h("div", { class: "addtrack" },
-    h("span", { class: "dim xs" }, "Add"),
+    h("span", { class: "dim xs" }, "Aggiungi"),
     ...(["audio", "synth", "drums", "sampler", "code", "midi"] as const).map((k) =>
       button(h("span", null, icon("plus"), { audio: "Audio", synth: "Synth", drums: "Drums", sampler: "Sampler", code: "Code", midi: "MIDI out" }[k]), () => addTrack(k), { class: "ghost xs" })));
 }
@@ -58,7 +58,7 @@ export function sessionView(): HTMLElement {
     grid.append(h("div", { class: `cell thead ${sel ? "sel" : ""}`, "data-track": t.id, style: `--hue:${safeHue(t.hue)}`, onclick: () => select(t), title: `${t.name} (${trackKind(t)})` },
       h("span", { class: "tname" }, t.name), h("span", { class: "tkind" }, trackKind(t))));
   }
-  grid.append(h("div", { class: "cell thead master-head" }, h("span", { class: "tname" }, "Scenes")));
+  grid.append(h("div", { class: "cell thead master-head" }, h("span", { class: "tname" }, "Scene")));
 
   p.scenes.forEach((scene, si) => {
     for (const t of p.tracks) {
@@ -67,7 +67,7 @@ export function sessionView(): HTMLElement {
       const playing = eng.playing && st.playing === si;
       const queued = st.queued === si;
       if (t.code !== undefined && !clip) {
-        grid.append(h("div", { class: "cell slot code-slot", style: `--hue:${safeHue(t.hue)}` }, si === 0 ? h("span", { class: "dim xs" }, "live code") : null));
+        grid.append(h("div", { class: "cell slot code-slot", style: `--hue:${safeHue(t.hue)}` }, si === 0 ? h("span", { class: "dim xs" }, "codice live") : null));
         continue;
       }
       const cell = h("div", {
@@ -95,7 +95,7 @@ export function sessionView(): HTMLElement {
       });
       if (clip) {
         cell.append(
-          button(needle(playing, "mini", `clip-${t.id}-${si}`), (e) => { e.stopPropagation(); toClips(); eng.launch(t.id, playing ? null : si); if (!eng.playing && !playing) app.play(); app.render(); }, { class: "launch", title: playing ? "Stop clip" : "Launch clip" }),
+          button(needle(playing, "mini", `clip-${t.id}-${si}`), (e) => { e.stopPropagation(); toClips(); eng.launch(t.id, playing ? null : si); if (!eng.playing && !playing) app.play(); app.render(); }, { class: "launch", title: playing ? "Ferma clip" : "Avvia clip" }),
           h("span", { class: "clip-name" }, clip.name),
           clip.audio ? miniWave(clip) : miniRoll(clip.notes, clip.len),
         );
@@ -105,20 +105,20 @@ export function sessionView(): HTMLElement {
       grid.append(cell);
     }
     grid.append(h("div", { class: "cell scene" },
-      button(needle(eng.playing && p.tracks.some(t => t.slots[si] && eng.slot(t.id).playing === si), "mini"), () => { toClips(); eng.launchScene(si); if (!eng.playing) app.play(); app.render(); }, { class: "launch", title: `Launch ${scene}`, id: `[Scene].launch_${si + 1}` }),
+      button(needle(eng.playing && p.tracks.some(t => t.slots[si] && eng.slot(t.id).playing === si), "mini"), () => { toClips(); eng.launchScene(si); if (!eng.playing) app.play(); app.render(); }, { class: "launch", title: `Avvia scena ${scene}`, id: `[Scene].launch_${si + 1}` }),
       h("span", { class: "scene-name", contentEditable: "true", onblur: (e: Event) => { app.checkpoint(); p.scenes[si] = (e.target as HTMLElement).textContent?.trim() || scene; app.changed({ render: false }); } }, scene),
       h("span", { class: "dim xs" }, String(si + 1))));
   });
 
   // Stop row
-  for (const t of p.tracks) grid.append(h("div", { class: "cell stopcell" }, t.code === undefined ? button(icon("stop"), () => { eng.launch(t.id, null); app.render(); }, { class: "launch ghost", title: "Stop track" }) : null));
-  grid.append(h("div", { class: "cell stopcell scene-stop" }, button(h("span", null, icon("stop"), "Stop clips"), () => { for (const t of p.tracks) eng.launch(t.id, null); app.render(); }, { class: "xs ghost", title: "Stop all clips" })));
+  for (const t of p.tracks) grid.append(h("div", { class: "cell stopcell" }, t.code === undefined ? button(icon("stop"), () => { eng.launch(t.id, null); app.render(); }, { class: "launch ghost", title: "Ferma traccia" }) : null));
+  grid.append(h("div", { class: "cell stopcell scene-stop" }, button(h("span", null, icon("stop"), "Ferma clip"), () => { for (const t of p.tracks) eng.launch(t.id, null); app.render(); }, { class: "xs ghost", title: "Ferma tutte le clip" })));
 
   // Mixer row, lined up under the clips.
   p.tracks.forEach((t, n) => grid.append(mixCell(t, n)));
   grid.append(masterCell());
 
-  const addScene = button(h("span", null, icon("plus"), "Scene"), () => {
+  const addScene = button(h("span", null, icon("plus"), "Scena"), () => {
     app.checkpoint();
     p.scenes.push(String(p.scenes.length + 1));
     for (const t of p.tracks) t.slots.push(null);
@@ -139,10 +139,10 @@ function mixCell(t: Track, n: number) {
       knob({ label: "B", size: "s", value: t.sendB, min: 0, max: 1, id: id("send_b"), fmt: pct, onInput: (v) => { t.sendB = v; app.changed({ mix: true, render: false }); } }),
       knob({ label: "Pan", size: "s", value: t.pan, min: -1, max: 1, bipolar: true, def: 0, id: id("pan"), fmt: (v) => (Math.abs(v) < 0.02 ? "C" : v < 0 ? `${Math.round(-v * 50)}L` : `${Math.round(v * 50)}R`), onInput: (v) => { t.pan = v; app.changed({ mix: true, render: false }); } })),
     h("div", { class: "mc-fader" },
-      fader({ value: t.vol, min: -60, max: 6, def: 0, id: id("volume"), label: `${t.name} volume`, onInput: (v) => { t.vol = v; dbEl.textContent = dbFmt(v); app.changed({ mix: true, render: false }); } }),
+      fader({ value: t.vol, min: -60, max: 6, def: 0, id: id("volume"), label: `Volume ${t.name}`, onInput: (v) => { t.vol = v; dbEl.textContent = dbFmt(v); app.changed({ mix: true, render: false }); } }),
       ch ? meter(() => [peakDb(ch.meter)]) : null,
       h("div", { class: "mc-btns" },
-        button(String(n + 1), () => { t.mute = !t.mute; app.changed({ mix: true }); }, { class: `xs act ${t.mute ? "" : "on"}`, title: t.mute ? "Track off (click to turn on)" : "Track on (click to mute)" }),
+        button(String(n + 1), () => { t.mute = !t.mute; app.changed({ mix: true }); }, { class: `xs act ${t.mute ? "" : "on"}`, title: t.mute ? "Traccia spenta (clic per attivarla)" : "Traccia attiva (clic per silenziarla)" }),
         button("S", () => { t.solo = !t.solo; app.changed({ mix: true }); }, { class: `xs solo ${t.solo ? "on" : ""}`, title: "Solo" }),
         dbEl)));
 }
@@ -151,9 +151,9 @@ function masterCell() {
   const eng = app.engine, m = app.project.master;
   const dbEl = h("span", { class: "db" }, dbFmt(m.vol));
   return h("div", { class: "cell mixcell master-cell" },
-    h("div", { class: "mc-knobs" }, h("span", { class: "dim xs" }, "Main")),
+    h("div", { class: "mc-knobs" }, h("span", { class: "dim xs" }, "Principale")),
     h("div", { class: "mc-fader" },
-      fader({ value: m.vol, min: -60, max: 6, def: 0, id: "[Master].volume", label: "Main volume", onInput: (v) => { m.vol = v; dbEl.textContent = dbFmt(v); app.changed({ mix: true, render: false }); } }),
+      fader({ value: m.vol, min: -60, max: 6, def: 0, id: "[Master].volume", label: "Volume principale", onInput: (v) => { m.vol = v; dbEl.textContent = dbFmt(v); app.changed({ mix: true, render: false }); } }),
       meter(() => [peakDb(eng.master.meterL), peakDb(eng.master.meterR)]),
       h("div", { class: "mc-btns" }, dbEl)));
 }
@@ -164,7 +164,7 @@ async function loadLoop(t: Track, si: number) {
   if (!f) return;
   const id = uid("aud"), name = f.name.replace(/\.[^.]+$/, "");
   let buf: AudioBuffer;
-  try { buf = await app.addSample(f, id); } catch { toast("That file could not be read as audio", "error"); return; }
+  try { buf = await app.addSample(f, id); } catch { toast("Impossibile leggere il file come audio", "error"); return; }
   // Take the tempo from the name, or assume a whole number of bars near the song's tempo.
   const said = Number(/(\d{2,3}(?:\.\d+)?)\s*bpm/i.exec(name)?.[1]), beats = buf.duration * (said >= 50 && said <= 220 ? said : app.project.bpm) / 60;
   const len = [4, 8, 16, 32, 64].reduce((a, b) => (Math.abs(Math.log(b / beats)) < Math.abs(Math.log(a / beats)) ? b : a));

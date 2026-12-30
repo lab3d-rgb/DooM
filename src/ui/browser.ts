@@ -10,7 +10,7 @@ import { library as store } from "../dj/library.ts";
 
 type Section = "sounds" | "drums" | "instruments" | "samples" | "effects" | "packs";
 const SECTIONS: [Section, string][] = [
-  ["sounds", "Synth presets"], ["drums", "Drum kits"], ["instruments", "Instruments"], ["samples", "Samples"], ["effects", "Audio effects"], ["packs", "Packs and import"],
+  ["sounds", "Preset synth"], ["drums", "Kit di batteria"], ["instruments", "Strumenti"], ["samples", "Campioni"], ["effects", "Effetti audio"], ["packs", "Pacchetti e importazione"],
 ];
 
 type Row = { key: string; name: string; group: string; badge?: string; preview?: () => void; load: (newTrack: boolean) => void };
@@ -52,7 +52,7 @@ function previewOut() { return app.engine.master.input; }
 async function previewBuffer(id: string, rate = 1) {
   previewSrc?.stop();
   const b = await loadSample(app.ctx, id);
-  if (!b) return toast("Could not load that sound", "error");
+  if (!b) return toast("Impossibile caricare il suono", "error");
   const s = app.ctx.createBufferSource(), g = app.ctx.createGain();
   s.buffer = b; s.playbackRate.value = rate; g.gain.value = 0.7;
   s.connect(g).connect(previewOut());
@@ -144,7 +144,7 @@ async function loadHit(hit: LibHit, newTrack: boolean) {
 
 function addFx(type: FxType) {
   const t = app.track;
-  if (!t) return toast("Select a track first");
+  if (!t) return toast("Seleziona prima una traccia");
   app.checkpoint();
   t.fx.push({ id: uid("f"), type, on: true, p: { ...FX_DEFAULTS[type] } });
   app.detail = "device";
@@ -158,7 +158,7 @@ async function importSfz() {
   pick.setAttribute("webkitdirectory", "");
   const files: File[] = await new Promise((res) => { pick.addEventListener("change", () => res([...(pick.files ?? [])])); pick.click(); });
   const sfz = files.filter((f) => /\.sfz$/i.test(f.name));
-  if (!sfz.length) return toast("No .sfz file in that folder", "error");
+  if (!sfz.length) return toast("Nessun file .sfz nella cartella", "error");
   const file = sfz.length === 1 ? sfz[0] : sfz.sort((a, b) => a.name.length - b.name.length)[0];
   const rel = (f: File) => (f as File & { webkitRelativePath: string }).webkitRelativePath || f.name;
   const dir = rel(file).split("/").slice(0, -1).join("/");
@@ -175,7 +175,7 @@ async function importSfz() {
     try { await app.addSample(f, id); } catch { missing++; continue; }
     zones.push({ s: id, root: r.root, lo: r.lo, hi: r.hi, vlo: r.vlo, vhi: r.vhi });
   }
-  if (!zones.length) return toast("None of the samples in that SFZ could be read", "error");
+  if (!zones.length) return toast("Impossibile leggere i campioni di questo SFZ", "error");
   const t = target("sampler", true);
   if (t.instrument.type !== "sampler") return;
   const name = file.name.replace(/\.sfz$/i, "");
@@ -222,7 +222,7 @@ function readGenerated() {
     if (browser.section === "samples") app.render();
   }).catch(() => {
     if (version === generation) generated = undefined;
-    toast("Could not read generated samples", "error");
+    toast("Impossibile leggere i campioni generati", "error");
   });
 }
 
@@ -277,14 +277,14 @@ function packsPanel() {
     ...PACKS.map((p) => h("div", { class: "br-pack" },
       h("strong", null, p.name), h("span", { class: "lic" }, p.license),
       h("p", { class: "muted xs" }, p.about),
-      h("a", { href: p.source, target: "_blank", rel: "noopener", class: "xs" }, "Source"))),
-    h("div", { class: "glabel" }, "Bring your own"),
-    button(h("span", null, icon("plus"), "Audio samples"), importSamples, { class: "sm" }),
-    button(h("span", null, icon("plus"), "SFZ instrument folder"), importSfz, { class: "sm", title: "Pick the folder that holds the .sfz file and its samples" }),
-    h("p", { class: "muted xs" }, "SFZ is the open format most free sample libraries use, including Freepats and many on sfzinstruments.github.io. Imported files stay in this browser."),
-    h("label", { class: "xs" }, h("input", { type: "checkbox", checked: browser.lite, onchange: (e: Event) => { browser.lite = (e.target as HTMLInputElement).checked; app.render(); } }), "Light downloads (one velocity layer)"),
-    button("Clear downloaded library samples", async () => {
-      if (!confirm("Remove downloaded VCSL samples from this device? They download again when used.")) return;
+      h("a", { href: p.source, target: "_blank", rel: "noopener", class: "xs" }, "Fonte"))),
+    h("div", { class: "glabel" }, "Aggiungi i tuoi"),
+    button(h("span", null, icon("plus"), "Campioni audio"), importSamples, { class: "sm" }),
+    button(h("span", null, icon("plus"), "Cartella strumento SFZ"), importSfz, { class: "sm", title: "Scegli la cartella con il file .sfz e i suoi campioni" }),
+    h("p", { class: "muted xs" }, "SFZ è il formato aperto usato da quasi tutte le librerie di campioni gratuite, come Freepats e molte su sfzinstruments.github.io. I file importati restano in questo browser."),
+    h("label", { class: "xs" }, h("input", { type: "checkbox", checked: browser.lite, onchange: (e: Event) => { browser.lite = (e.target as HTMLInputElement).checked; app.render(); } }), "Download leggeri (un solo livello di velocity)"),
+    button("Cancella i campioni scaricati", async () => {
+      if (!confirm("Rimuovere i campioni VCSL scaricati? Verranno scaricati di nuovo quando serviranno.")) return;
       const n = await clearVcslCache();
       toast(`Removed ${n} cached samples`);
     }, { class: "xs ghost" }));
@@ -320,30 +320,30 @@ export function browserView(): HTMLElement {
         : browser.section === "drums" ? "drums" : browser.section === "samples" ? "sample"
         : /harp/i.test(r.name) ? "harp" : /keys|piano|clav|organ/i.test(r.name + " " + g) ? "piano" : "synth";
       items.append(h("div", {
-        class: `br-item ${browser.sel === r.key ? "sel" : ""}`, title: "Click to hear it. Double-click or press the arrow to load it onto the selected track.",
+        class: `br-item ${browser.sel === r.key ? "sel" : ""}`, title: "Clicca per ascoltare. Doppio clic o freccia per caricarlo sulla traccia selezionata.",
         onclick: () => { browser.sel = r.key; r.preview?.(); app.render(); },
         ondblclick: () => r.load(false),
       },
         icon(glyph), h("span", { class: "br-name" }, r.name),
         r.badge ? h("span", { class: "br-badge" }, r.badge) : null,
         h("span", { class: "br-acts" },
-          button(icon("plus"), (e) => { e.stopPropagation(); r.load(true); }, { class: "xs ghost", title: "Load on a new track" }),
-          button(icon("right"), (e) => { e.stopPropagation(); r.load(false); }, { class: "xs ghost", title: "Load onto the selected track" }))));
+          button(icon("plus"), (e) => { e.stopPropagation(); r.load(true); }, { class: "xs ghost", title: "Carica su una nuova traccia" }),
+          button(icon("right"), (e) => { e.stopPropagation(); r.load(false); }, { class: "xs ghost", title: "Carica sulla traccia selezionata" }))));
     }
   }
-  if (!list.length && browser.section !== "packs") items.append(h("p", { class: "muted xs br-note" }, browser.section === "instruments" && !browser.vInsts && !browser.vError ? "Loading catalog..." : "Nothing matches."));
+  if (!list.length && browser.section !== "packs") items.append(h("p", { class: "muted xs br-note" }, browser.section === "instruments" && !browser.vInsts && !browser.vError ? "Caricamento del catalogo..." : "Nessun risultato."));
 
-  const search = h("input", { class: "br-search", type: "search", placeholder: "Search sounds", value: browser.query,
+  const search = h("input", { class: "br-search", type: "search", placeholder: "Cerca suoni", value: browser.query,
     oninput: (e: Event) => { browser.query = (e.target as HTMLInputElement).value; renderSoon(); } }) as HTMLInputElement;
 
   return h("aside", { class: "browser" },
-    h("div", { class: "br-top" }, search, button(icon("x"), () => toggleBrowser(false), { class: "xs ghost br-close", title: "Hide the browser (B)" })),
+    h("div", { class: "br-top" }, search, button(icon("x"), () => toggleBrowser(false), { class: "xs ghost br-close", title: "Nascondi la libreria (B)" })),
     h("div", { class: "br-body" },
       h("nav", { class: "br-cats" },
-        h("div", { class: "glabel" }, "Library"),
+        h("div", { class: "glabel" }, "Libreria"),
         ...SECTIONS.map(([s, label]) => h("button", { class: `br-cat ${browser.section === s ? "on" : ""}`, onclick: () => { browser.section = s; app.render(); } }, label)),
-        h("div", { class: "glabel" }, "Target"),
-        h("div", { class: "br-target" }, app.track ? app.track.name : "No track")),
+        h("div", { class: "glabel" }, "Destinazione"),
+        h("div", { class: "br-target" }, app.track ? app.track.name : "Nessuna traccia")),
       items));
 }
 

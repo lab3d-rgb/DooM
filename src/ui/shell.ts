@@ -48,7 +48,7 @@ function transport() {
   const eng = app.engine, p = app.project;
   // Refresh clip needles when a queued scene actually enters, including a queued stop.
   const pending = app.view === "session" ? p.tracks.map((t) => eng.slot(t.id)).filter((s) => s.queued !== null) : [];
-  const bpm = h("input", { class: "bpm", type: "number", min: 20, max: 300, step: 0.01, value: String(Math.round(eng.bpm * 100) / 100), title: "Tempo in beats per minute. Type, or scroll over it", "aria-label": "Tempo" }) as HTMLInputElement;
+  const bpm = h("input", { class: "bpm", type: "number", min: 20, max: 300, step: 0.01, value: String(Math.round(eng.bpm * 100) / 100), title: "Tempo in battiti al minuto. Scrivi il valore o usa la rotellina", "aria-label": "Tempo" }) as HTMLInputElement;
   const pos = h("span", { class: "pos", title: "Position: bar, beat, sixteenth" }), time = h("span", { class: "clock" });
   const show = () => {
     const b = eng.beat, count = b < eng.countIn && eng.playing;
@@ -70,19 +70,19 @@ function transport() {
   const setBpm = (v: number, undo = true) => { if (undo) app.checkpoint(); eng.setTempo(Math.min(300, Math.max(20, v))); app.changed(); };
   bpm.addEventListener("change", () => setBpm(Number(bpm.value) || 120));
   bpm.addEventListener("wheel", (e) => { e.preventDefault(); setBpm(Math.round(eng.bpm) - Math.sign(e.deltaY), false); }, { passive: false });
-  const keyName = p.key && p.key.scale !== "chromatic" ? `${ROOTS[p.key.root]} ${p.key.scale === "minor" ? "min" : p.key.scale === "major" ? "maj" : SCALE_LABEL[p.key.scale].slice(0, 6)}` : "Key";
-  return h("div", { class: "transport", role: "group", "aria-label": "Playback" },
-    button(icon("start"), () => seek(0), { class: "tbtn ghost", title: `Go to the start (${showKey(keyOf("start"))})` }),
-    button(needle(eng.playing), () => (eng.playing ? app.stop() : app.play()), { class: `tbtn play ${eng.playing ? "on" : ""}`, title: "Play (Space)", id: "[Transport].play" }),
-    button(icon("stop"), () => app.stop(), { class: "tbtn ghost", title: "Stop (Space). Press twice to go to the start", id: "[Transport].stop" }),
-    button(icon("rec"), toggleRecord, { class: `tbtn recbtn ${rec.on ? "on" : ""} ${rec.busy ? "disabled" : ""}`, title: `Record on the selected track (${showKey(keyOf("record"))})`, id: "[Transport].record" }),
+  const keyName = p.key && p.key.scale !== "chromatic" ? `${ROOTS[p.key.root]} ${p.key.scale === "minor" ? "min" : p.key.scale === "major" ? "maj" : SCALE_LABEL[p.key.scale].slice(0, 6)}` : "Tonalità";
+  return h("div", { class: "transport", role: "group", "aria-label": "Riproduzione" },
+    button(icon("start"), () => seek(0), { class: "tbtn ghost", title: `Vai all'inizio (${showKey(keyOf("start"))})` }),
+    button(needle(eng.playing), () => (eng.playing ? app.stop() : app.play()), { class: `tbtn play ${eng.playing ? "on" : ""}`, title: "Riproduci (Spazio)", id: "[Transport].play" }),
+    button(icon("stop"), () => app.stop(), { class: "tbtn ghost", title: "Ferma (Spazio). Premi due volte per tornare all'inizio", id: "[Transport].stop" }),
+    button(icon("rec"), toggleRecord, { class: `tbtn recbtn ${rec.on ? "on" : ""} ${rec.busy ? "disabled" : ""}`, title: `Registra sulla traccia selezionata (${showKey(keyOf("record"))})`, id: "[Transport].record" }),
     h("div", { class: "lcdbox" }, h("div", { class: "lcd-pos" }, pos, time),
       h("label", { class: "lcd-bpm" }, bpm, h("span", null, "BPM")),
-      h("button", { class: "lcd-key lcd-sig", title: "Time signature. Right-click a bar on the ruler to change it partway", onclick: (e: MouseEvent) => { const s = sigNow(), r = (e.currentTarget as HTMLElement).getBoundingClientRect(); popMenu(r.left, r.bottom + 6, sigItems(s.bar, s.sig)); } }, sigNow().sig.join("/")),
-      h("button", { class: "lcd-key", title: "The key of the song. Guides the note editor, chords and vocal tuning", onclick: (e: MouseEvent) => keyMenu(e) }, keyName)),
-    button(icon("loop"), toggleLoop, { class: `tbtn ghost ${eng.loop ? "on" : ""}`, title: `Loop (${showKey(keyOf("loop"))}). Drag on the ruler to choose where`, id: "[Transport].loop" }),
-    button(icon("metro"), () => { eng.metronome = !eng.metronome; app.render(); }, { class: `tbtn ghost ${eng.metronome ? "on" : ""}`, title: `Metronome (${showKey(keyOf("metronome"))})` }),
-    button(icon("down"), (e) => tempoMenu(e), { class: "tbtn ghost slim", title: "Tap tempo, swing and count-in" }));
+      h("button", { class: "lcd-key lcd-sig", title: "Indicazione di tempo. Clic destro su una battuta del righello per cambiarla nel corso del brano", onclick: (e: MouseEvent) => { const s = sigNow(), r = (e.currentTarget as HTMLElement).getBoundingClientRect(); popMenu(r.left, r.bottom + 6, sigItems(s.bar, s.sig)); } }, sigNow().sig.join("/")),
+      h("button", { class: "lcd-key", title: "La tonalità del brano. Guida l'editor delle note, gli accordi e l'intonazione della voce", onclick: (e: MouseEvent) => keyMenu(e) }, keyName)),
+    button(icon("loop"), toggleLoop, { class: `tbtn ghost ${eng.loop ? "on" : ""}`, title: `Loop (${showKey(keyOf("loop"))}). Trascina sul righello per scegliere il punto`, id: "[Transport].loop" }),
+    button(icon("metro"), () => { eng.metronome = !eng.metronome; app.render(); }, { class: `tbtn ghost ${eng.metronome ? "on" : ""}`, title: `Metronomo (${showKey(keyOf("metronome"))})` }),
+    button(icon("down"), (e) => tempoMenu(e), { class: "tbtn ghost slim", title: "Tap tempo, swing e conteggio iniziale" }));
 }
 
 function float(e: MouseEvent, cls: string, ...kids: Node[]) {
@@ -98,38 +98,38 @@ function float(e: MouseEvent, cls: string, ...kids: Node[]) {
 function keyMenu(e: MouseEvent) {
   const p = app.project, k = p.key ?? { root: 0, scale: "minor" };
   const set = (v: Partial<typeof k>) => { app.checkpoint(); Object.assign(k, v); p.key = { ...k }; app.changed({ audio: true }); };
-  float(e, "key-menu", h("div", { class: "glabel" }, "Key of the song"),
+  float(e, "key-menu", h("div", { class: "glabel" }, "Tonalità del brano"),
     h("div", { class: "root-grid" }, ...ROOTS.map((r, i) => button(r, (ev) => { set({ root: i }); (ev.currentTarget as HTMLElement).parentElement!.querySelectorAll(".btn").forEach((b, n) => b.classList.toggle("on", n === i)); }, { class: `sm ${p.key && i === k.root ? "on" : ""}` }))),
     select(k.scale, Object.keys(SCALES).map((s) => [s, SCALE_LABEL[s]] as [string, string]), (v) => set({ scale: v })),
-    h("p", { class: "muted xs" }, "Shades the right notes in the editor, builds chords that fit and gives vocal tuning its target."));
+    h("p", { class: "muted xs" }, "Evidenzia le note giuste nell'editor, crea accordi adatti e dà un riferimento all'intonazione della voce."));
 }
 
 function tempoMenu(e: MouseEvent) {
   const p = app.project;
   let taps: number[] = [];
   float(e, "tempo-menu",
-    button("Tap the tempo", () => {
+    button("Batti il tempo", () => {
       const now = performance.now();
       taps = taps.filter((t) => now - t < 2500).concat(now);
       if (taps.length >= 3) { app.engine.setTempo(Math.round((60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1))) * 10) / 10); app.changed(); }
     }, { class: "big-tap" }),
     h("label", null, "Swing", h("input", { type: "range", min: 0, max: 0.8, step: 0.01, value: p.swing, oninput: (ev: Event) => { p.swing = Number((ev.target as HTMLInputElement).value); app.changed({ render: false }); } })),
-    h("label", null, "Count-in", select(String(recPrefs.count), [["0", "None"], ["1", "1 bar"], ["2", "2 bars"]], (v) => { recPrefs.count = Number(v); saveRecPrefs(); })),
-    h("label", null, h("input", { type: "checkbox", checked: timeline.follow, onchange: (ev: Event) => { timeline.follow = (ev.target as HTMLInputElement).checked; } }), "Timeline follows the playhead"));
+    h("label", null, "Conteggio iniziale", select(String(recPrefs.count), [["0", "Nessuno"], ["1", "1 battuta"], ["2", "2 battute"]], (v) => { recPrefs.count = Number(v); saveRecPrefs(); })),
+    h("label", null, h("input", { type: "checkbox", checked: timeline.follow, onchange: (ev: Event) => { timeline.follow = (ev.target as HTMLInputElement).checked; } }), "La timeline segue il cursore di riproduzione"));
 }
 
 function nav() {
   let group = "";
   const go = (v: View) => { app.view = v; app.rememberView(); app.render(); };
   const shown = layout.views.includes(app.view) ? layout.views : [...layout.views, app.view];
-  return h("nav", { class: `views ${layout.labels ? "" : "icons-only"}`, "aria-label": "Workspaces" }, ...shown.flatMap((v) => {
+  return h("nav", { class: `views ${layout.labels ? "" : "icons-only"}`, "aria-label": "Aree di lavoro" }, ...shown.flatMap((v) => {
     const i = VIEW_INFO[v], k = keyOf(`view-${v}`), head = i.group !== group && layout.nav === "side" ? h("div", { class: "rail-group", "aria-hidden": "true" }, (group = i.group)) : null;
     return [head, h("button", { class: `tab ${app.view === v ? "on" : ""}`, title: `${i.label}${k ? ` (${showKey(k)})` : ""}`, "data-tip": i.about, "aria-current": app.view === v ? "page" : undefined, onclick: () => go(v) }, icon(i.icon), h("span", null, i.label))];
   }).filter((x): x is HTMLDivElement | HTMLButtonElement => !!x));
 }
 
 function tools() {
-  return h("div", { class: "tools-row", role: "toolbar", "aria-label": "Tools" }, ...layout.tools.flatMap((id) => {
+  return h("div", { class: "tools-row", role: "toolbar", "aria-label": "Strumenti" }, ...layout.tools.flatMap((id) => {
     const a = action(id);
     return a ? [button(icon(a.icon ?? "right"), a.run, { class: `tbtn ghost ${a.on?.() ? "on" : ""}`, title: a.label + (keyOf(id) ? ` (${showKey(keyOf(id))})` : "") })] : [];
   }));
@@ -143,16 +143,16 @@ export function shell(): HTMLElement {
   const side = layout.nav === "side";
   const top = h("header", { class: "top" },
     h("div", { class: "brandgroup" },
-      h("div", { class: "brand", title: `${NAME}: free, open source music studio` }, wordmark(app.engine.playing || anyDeckPlaying(), true)),
-      button(icon("folder"), (e) => { (e.currentTarget as HTMLElement).parentElement!.append(fileMenu()); }, { class: "tbtn ghost", title: "Open, save and export" }),
+      h("div", { class: "brand", title: `${NAME}: studio musicale gratuito e open source` }, wordmark(app.engine.playing || anyDeckPlaying(), true)),
+      button(icon("folder"), (e) => { (e.currentTarget as HTMLElement).parentElement!.append(fileMenu()); }, { class: "tbtn ghost", title: "Apri, salva ed esporta" }),
       compatible ? modeButton() : null),
     songBar(), transport(),
     h("div", { class: "top-right" }, tools(),
-      h("button", { class: "searchbtn", title: `Find any command, sound or effect (${showKey(keyOf("search"))})`, onclick: () => openPalette() }, icon("search"), h("span", null, "Search"), h("kbd", null, showKey(keyOf("search")))),
-      button(h("span", null, icon("people"), sharing() ? String(others().length + 1) : ""), () => openTogether(), { class: `tbtn ghost ${sharing() ? "on" : ""}`, title: "Work together" }),
-      button(icon("layout"), () => bar.customize("workspace"), { class: "tbtn ghost", title: "Customize the workspace" }),
-      button(icon("palette"), () => bar.toggle("theme"), { class: "tbtn ghost", title: "Appearance and themes" }),
-      button(icon("gear"), () => bar.toggle("settings"), { class: "tbtn ghost", title: "MIDI, audio, OSC and other apps" })));
+      h("button", { class: "searchbtn", title: `Trova comandi, suoni o effetti (${showKey(keyOf("search"))})`, onclick: () => openPalette() }, icon("search"), h("span", null, "Cerca"), h("kbd", null, showKey(keyOf("search")))),
+      button(h("span", null, icon("people"), sharing() ? String(others().length + 1) : ""), () => openTogether(), { class: `tbtn ghost ${sharing() ? "on" : ""}`, title: "Lavorate insieme" }),
+      button(icon("layout"), () => bar.customize("workspace"), { class: "tbtn ghost", title: "Personalizza l'area di lavoro" }),
+      button(icon("palette"), () => bar.toggle("theme"), { class: "tbtn ghost", title: "Aspetto e temi" }),
+      button(icon("gear"), () => bar.toggle("settings"), { class: "tbtn ghost", title: "MIDI, audio, OSC e altre app" })));
   const showBrowser = browser.open && app.view !== "dj" && app.view !== "master";
   const showKeys = kbd.open && app.view !== "dj" && app.view !== "master";
   return h("div", { class: `app nav-${layout.nav} ${app.engine.playing || anyDeckPlaying() ? "playing-any" : ""} ${rec.on ? "recording" : ""}` }, top,
@@ -172,15 +172,15 @@ function center(): HTMLElement {
   if (app.view !== "session" && app.view !== "arrange")
     return h("main", { class: `view-${app.view}-wrap` }, app.view === "sound" ? soundDesign() : app.view === "code" ? codeView() : app.view === "mix" ? mixerView() : app.view === "dj" ? djView() : masterView());
   const main = app.view === "session" ? sessionView() : arrangeView(), t = app.track;
-  if (!layout.editor) return h("main", { class: "split closed" }, main, h("button", { class: "open-ed", onclick: () => { setLayout({ editor: true }); app.render(); } }, icon("up"), h("span", null, t ? `Edit ${t.name}` : "Editor")));
+  if (!layout.editor) return h("main", { class: "split closed" }, main, h("button", { class: "open-ed", onclick: () => { setLayout({ editor: true }); app.render(); } }, icon("up"), h("span", null, t ? `Modifica ${t.name}` : "Editor")));
   const tab = (d: "device" | "clip", ic: "sliders" | "piano", label: string) => h("button", { class: `tab ${app.detail === d ? "on" : ""}`, onclick: () => { app.detail = d; if (d === "clip") focusArea("roll"); app.render(); } }, icon(ic), label);
   const tabs = h("div", { class: "detail-tabs" },
-    tab("device", "sliders", t ? t.name : "Device"), tab("clip", "piano", "Clip"), h("span", { class: "grow" }),
-    t ? button(icon("more"), (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); popMenu(r.left - 140, r.bottom + 4, trackItems(t)); }, { class: "xs ghost", title: "Rename, duplicate or delete the track" }) : null,
-    button(icon(layout.dock === "bottom" ? "side" : "layout"), () => { setLayout({ dock: layout.dock === "bottom" ? "right" : "bottom" }); app.render(); }, { class: "xs ghost turn", title: layout.dock === "bottom" ? "Move the editor to the right" : "Move the editor below" }),
-    button(icon("down"), () => { setLayout({ editor: false }); app.render(); }, { class: "xs ghost", title: `Hide the editor (${showKey(keyOf("editor"))})` }));
+    tab("device", "sliders", t ? t.name : "Dispositivo"), tab("clip", "piano", "Clip"), h("span", { class: "grow" }),
+    t ? button(icon("more"), (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); popMenu(r.left - 140, r.bottom + 4, trackItems(t)); }, { class: "xs ghost", title: "Rinomina, duplica o elimina la traccia" }) : null,
+    button(icon(layout.dock === "bottom" ? "side" : "layout"), () => { setLayout({ dock: layout.dock === "bottom" ? "right" : "bottom" }); app.render(); }, { class: "xs ghost turn", title: layout.dock === "bottom" ? "Sposta l'editor a destra" : "Sposta l'editor in basso" }),
+    button(icon("down"), () => { setLayout({ editor: false }); app.render(); }, { class: "xs ghost", title: `Nascondi l'editor (${showKey(keyOf("editor"))})` }));
   const right = layout.dock === "right";
-  const handle = h("div", { class: "split-handle", title: "Drag to resize", role: "separator" });
+  const handle = h("div", { class: "split-handle", title: "Trascina per ridimensionare", role: "separator" });
   handle.addEventListener("pointerdown", (e) => {
     handle.setPointerCapture(e.pointerId);
     const at = right ? e.clientX : e.clientY, was = size[layout.dock], box = handle.parentElement as HTMLElement;
@@ -198,8 +198,8 @@ function center(): HTMLElement {
 function statusBar() {
   const ctx = app.ctx, lat = Math.round(((ctx.baseLatency || 0) + ((ctx as AudioContext & { outputLatency?: number }).outputLatency || 0)) * 1000);
   return h("footer", { class: "status" }, h("span", { class: "hint-line", "aria-hidden": "true" }), h("span", { class: "grow" }),
-    app.midi.inputs.length ? h("span", null, icon("midi"), ` ${app.midi.inputs.length} MIDI in`) : null,
-    h("span", null, `${(ctx.sampleRate / 1000).toFixed(1)} kHz`), lat ? h("span", { title: "Delay between playing a note and hearing it" }, `${lat} ms`) : null,
+    app.midi.inputs.length ? h("span", null, icon("midi"), ` ${app.midi.inputs.length} ingressi MIDI`) : null,
+    h("span", null, `${(ctx.sampleRate / 1000).toFixed(1)} kHz`), lat ? h("span", { title: "Ritardo tra quando suoni una nota e quando la senti" }, `${lat} ms`) : null,
     h("span", { class: `dot ${app.engine.playing ? "on" : ""}` }));
 }
 

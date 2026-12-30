@@ -58,7 +58,7 @@ export function audioEditor(t: Track, clip: Clip): HTMLElement {
     g.fillStyle = text;
     for (let b = 0; b <= clip.len; b++) { g.globalAlpha = Math.abs(b / BAR - Math.round(b / BAR)) > 1e-6 ? 0.06 : 0.16; g.fillRect(X(b), 0, 1, hh); }
     g.globalAlpha = 1;
-    if (!buf) { g.fillStyle = css.getPropertyValue("--muted"); g.fillText("This audio is missing from this device.", 16, 24); return; }
+    if (!buf) { g.fillStyle = css.getPropertyValue("--muted"); g.fillText("Questo audio non è presente sul dispositivo.", 16, 24); return; }
     // Behind the pitch lines the waveform steps back.
     const total = len();
     for (const pc of pieces(shown(), clip.len, base, time)) {
@@ -123,7 +123,7 @@ export function audioEditor(t: Track, clip: Clip): HTMLElement {
   const tighten = (amount: number) => {
     if (!buf) return;
     const list = learnHits().map((s) => flip(s)).map((s) => ({ s, b: where(s) })).filter((m) => m.b > -0.05 && m.b < clip.len - 0.02).sort((x, y) => x.b - y.b);
-    if (list.length < 2) { toast("No clear notes or hits to line up in this audio"); return; }
+    if (list.length < 2) { toast("Nessuna nota o colpo chiaro da allineare"); return; }
     app.checkpoint();
     delete a.marks;
     pin();
@@ -133,7 +133,7 @@ export function audioEditor(t: Track, clip: Clip): HTMLElement {
     const made = [...best.values()].map(({ b, s }) => ({ b, s })), ends = a.marks!.filter((m) => made.every((k) => Math.abs(k.b - m.b) > 0.2 && (k.b - m.b) * (k.s - m.s) > 0));
     a.marks = tidyMarks([...made, ...ends]);
     apply();
-    toast(`Lined up ${made.length} hits`);
+    toast(`Colpi allineati: ${made.length}`);
   };
   const learnHits = () => { let l = hits.get(a.s); if (!l && buf) { l = onsets(buf.getChannelData(0), buf.sampleRate); hits = new Map([[a.s, l]]); } return l ?? []; };
   if (mode === "warp") learnHits();
@@ -213,27 +213,27 @@ export function audioEditor(t: Track, clip: Clip): HTMLElement {
   const dropFix = (n: Sung) => { const f = fixOf(n); if (f) a.fix = a.fix!.filter((x) => x !== f); if (!a.fix?.length) delete a.fix; };
   const inView = () => (info?.notes ?? []).filter((n) => { const b = where(flip((n.a + n.b) / 2)); return b > 0 && b < clip.len; });
   const picked = chosen?.s === a.s ? info?.notes.find((n) => Math.abs(n.a - chosen!.a) < 0.02) : undefined;
-  const noteTools = () => h("section", null, h("div", { class: "glabel" }, "Notes"),
-    !info ? h("p", { class: "muted sm" }, "Listening for notes...") : h("div", { class: "row gap" },
-      button("Move all onto the key", () => { app.checkpoint(); for (const n of inView()) setFix(n, { st: nearest(n.mid, key.root, key.scale) - n.mid, flat: Math.max(0.3, fixOf(n)?.flat ?? 0) }); apply(); }, { class: "sm", title: "Center every note on the nearest note of the key" }),
-      a.fix?.length ? button("Reset", () => { app.checkpoint(); delete a.fix; apply(); }, { class: "sm ghost", title: "Back to how it was recorded" }) : null),
+  const noteTools = () => h("section", null, h("div", { class: "glabel" }, "Note"),
+    !info ? h("p", { class: "muted sm" }, "Cerco le note...") : h("div", { class: "row gap" },
+      button("Porta tutto in tonalità", () => { app.checkpoint(); for (const n of inView()) setFix(n, { st: nearest(n.mid, key.root, key.scale) - n.mid, flat: Math.max(0.3, fixOf(n)?.flat ?? 0) }); apply(); }, { class: "sm", title: "Centra ogni nota sulla nota più vicina della tonalità" }),
+      a.fix?.length ? button("Ripristina", () => { app.checkpoint(); delete a.fix; apply(); }, { class: "sm ghost", title: "Torna alla registrazione originale" }) : null),
     picked ? h("div", { class: "krow" }, h("strong", null, noteName(Math.round(picked.mid + (fixOf(picked)?.st ?? 0)))),
-      live("Move", fixOf(picked)?.st ?? 0, -12, 12, (v) => { setFix(picked, { st: v }); }, { bipolar: true, def: 0, fmt: (v) => `${v > 0 ? "+" : ""}${v.toFixed(2)}` }),
-      live("Straighten", fixOf(picked)?.flat ?? 0, 0, 1, (v) => { setFix(picked, { flat: v }); }, { def: 0, fmt: (v) => `${Math.round(v * 100)}%` }),
-      fixOf(picked) ? button("Reset note", () => { app.checkpoint(); dropFix(picked); apply(); }, { class: "sm ghost" }) : null)
-      : h("p", { class: "muted sm" }, "Drag a note up or down. It lands on the key; hold Shift to place it freely. For one voice or instrument, not chords."));
-  const warpTools = () => h("section", null, h("div", { class: "glabel" }, "Warp markers"),
-    h("div", { class: "row gap" }, h("label", null, "To the nearest ", select(String(grid), [["1", "1/4"], ["0.5", "1/8"], ["0.25", "1/16"]], (v) => { grid = Number(v); }, "xs")),
-      button("Tighten the timing", () => tighten(1), { class: "sm", title: "Find each note or hit and pull it onto the beat" }), button("Halfway", () => tighten(0.5), { class: "sm ghost", title: "Tighten, but keep some of the feel" }),
-      a.marks?.length ? button("Clear", () => { app.checkpoint(); a.off = sourceAt(a, 0); delete a.marks; apply(); }, { class: "sm ghost", title: "Remove every marker" }) : null),
-    h("p", { class: "muted sm" }, "Click the waveform to pin a moment, then drag the marker to a beat. Hold Shift to move freely, right-click to remove."));
+      live("Sposta", fixOf(picked)?.st ?? 0, -12, 12, (v) => { setFix(picked, { st: v }); }, { bipolar: true, def: 0, fmt: (v) => `${v > 0 ? "+" : ""}${v.toFixed(2)}` }),
+      live("Raddrizza", fixOf(picked)?.flat ?? 0, 0, 1, (v) => { setFix(picked, { flat: v }); }, { def: 0, fmt: (v) => `${Math.round(v * 100)}%` }),
+      fixOf(picked) ? button("Ripristina nota", () => { app.checkpoint(); dropFix(picked); apply(); }, { class: "sm ghost" }) : null)
+      : h("p", { class: "muted sm" }, "Trascina una nota su o giù. Resta in tonalità; con Maiusc la posizioni liberamente. Per una voce o uno strumento, non per accordi."));
+  const warpTools = () => h("section", null, h("div", { class: "glabel" }, "Marcatori warp"),
+    h("div", { class: "row gap" }, h("label", null, "Alla più vicina ", select(String(grid), [["1", "1/4"], ["0.5", "1/8"], ["0.25", "1/16"]], (v) => { grid = Number(v); }, "xs")),
+      button("Stringi il tempo", () => tighten(1), { class: "sm", title: "Trova ogni nota o colpo e portalo sul battito" }), button("A metà", () => tighten(0.5), { class: "sm ghost", title: "Stringi, mantenendo un po' del feeling" }),
+      a.marks?.length ? button("Cancella", () => { app.checkpoint(); a.off = sourceAt(a, 0); delete a.marks; apply(); }, { class: "sm ghost", title: "Rimuovi tutti i marcatori" }) : null),
+    h("p", { class: "muted sm" }, "Clicca la forma d'onda per fissare un punto, poi trascina il marcatore su un battito. Maiusc per muovere liberamente, clic destro per rimuovere."));
 
   // ---------- takes ----------
   const takes = a.takes ?? [];
   const rows = () => {
     const w = box.clientWidth, me = takeIndex(a), parts = partsOf(a, clip.len);
     return takes.map((k, i) => {
-      const c = h("canvas", { width: Math.max(1, w), height: 34 }), lane = h("div", { class: "comp-lane", title: "Drag across the part you want to hear from this take" }, c);
+      const c = h("canvas", { width: Math.max(1, w), height: 34 }), lane = h("div", { class: "comp-lane", title: "Trascina sulla parte di questa registrazione che vuoi sentire" }, c);
       for (const q of parts) if (q.take === i) lane.append(h("i", { style: `left:${(q.from / clip.len) * 100}%;width:${((q.to - q.from) / clip.len) * 100}%` }));
       const g = c.getContext("2d")!;
       requestAnimationFrame(() => { g.fillStyle = getComputedStyle(c).color; for (const pc of pieces({ ...a, comp: undefined, ...(i === me ? {} : { s: k.s, off: k.off, marks: k.marks }) }, clip.len, base, time)) { const b = app.samples.get(k.s); if (b) drawWave(g, b, flip(pc.s0, b), flip(pc.s1, b), X(pc.from), 2, X(pc.to) - X(pc.from), 30); } });
@@ -260,42 +260,42 @@ export function audioEditor(t: Track, clip: Clip): HTMLElement {
         };
       });
       return h("div", { class: `comp-row ${i === me ? "on" : ""}` },
-        h("div", { class: "comp-name" }, h("button", { title: `Play all of ${k.name}, and edit it`, onclick: () => { app.checkpoint(); delete a.comp; useTake(a, i); apply(); }, "aria-pressed": String(i === me && !a.comp) }, k.name),
-          a.comp && i !== me ? button(icon("pencil"), () => { app.checkpoint(); useTake(a, i); apply(); }, { class: "xs ghost", title: `Show ${k.name} in Warp and Notes` }) : null,
-          button(icon("x"), () => { app.checkpoint(); dropTake(a, i); apply(); }, { class: "xs ghost", title: `Remove ${k.name}` })), lane);
+        h("div", { class: "comp-name" }, h("button", { title: `Usa tutta ${k.name} e modificala`, onclick: () => { app.checkpoint(); delete a.comp; useTake(a, i); apply(); }, "aria-pressed": String(i === me && !a.comp) }, k.name),
+          a.comp && i !== me ? button(icon("pencil"), () => { app.checkpoint(); useTake(a, i); apply(); }, { class: "xs ghost", title: `Mostra ${k.name} in Warp e Note` }) : null,
+          button(icon("x"), () => { app.checkpoint(); dropTake(a, i); apply(); }, { class: "xs ghost", title: `Rimuovi ${k.name}` })), lane);
     });
   };
 
   const side = h("div", { class: "audio-side" },
     mode === "warp" ? warpTools() : mode === "notes" ? noteTools() : null,
-    h("section", null, h("div", { class: "glabel" }, "Level and fades"), h("div", { class: "krow" },
+    h("section", null, h("div", { class: "glabel" }, "Livello e dissolvenze"), h("div", { class: "krow" },
       live("Gain", a.gain, -24, 24, (v) => { a.gain = v; }, { bipolar: true, def: 0, fmt: (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}` }),
-      live("Fade in", a.fadeIn, 0, Math.min(8, len()), (v) => { a.fadeIn = v; }, { fmt: sec, def: 0.005 }),
-      live("Fade out", a.fadeOut, 0, Math.min(8, len()), (v) => { a.fadeOut = v; }, { fmt: sec, def: 0.01 }))),
-    h("section", null, h("div", { class: "glabel" }, "Vocal tuning"),
+      live("Entrata", a.fadeIn, 0, Math.min(8, len()), (v) => { a.fadeIn = v; }, { fmt: sec, def: 0.005 }),
+      live("Uscita", a.fadeOut, 0, Math.min(8, len()), (v) => { a.fadeOut = v; }, { fmt: sec, def: 0.01 }))),
+    h("section", null, h("div", { class: "glabel" }, "Intonazione voce"),
       h("div", { class: "row gap" },
-        button(h("span", null, icon("tuner"), a.tune ? "On" : "Off"), () => { app.checkpoint(); a.tune = a.tune ? undefined : { amount: 0.7, speed: 0.35 }; apply(); }, { class: `sm ${a.tune ? "on" : ""}`, title: "Pull a single voice or instrument toward the key. Not for chords or full mixes" }),
+        button(h("span", null, icon("tuner"), a.tune ? "On" : "Off"), () => { app.checkpoint(); a.tune = a.tune ? undefined : { amount: 0.7, speed: 0.35 }; apply(); }, { class: `sm ${a.tune ? "on" : ""}`, title: "Avvicina una voce o uno strumento alla tonalità. Non per accordi o mix completi" }),
         a.tune ? h("span", { class: "row" }, select(String(key.root), ROOTS.map((r, i) => [String(i), r] as [string, string]), (v) => { app.checkpoint(); p.key = { ...key, root: Number(v) }; apply(); }, "xs"),
-          select(key.scale, Object.keys(SCALES).map((k) => [k, SCALE_LABEL[k]] as [string, string]), (v) => { app.checkpoint(); p.key = { ...key, scale: v }; apply(); }, "xs")) : h("span", { class: "muted sm" }, "Gentle correction toward the key of the song.")),
+          select(key.scale, Object.keys(SCALES).map((k) => [k, SCALE_LABEL[k]] as [string, string]), (v) => { app.checkpoint(); p.key = { ...key, scale: v }; apply(); }, "xs")) : h("span", { class: "muted sm" }, "Correzione delicata verso la tonalità del brano.")),
       a.tune ? h("div", { class: "krow" },
-        live("Amount", a.tune.amount, 0, 1, (v) => { a.tune!.amount = v; }, { fmt: (v) => `${Math.round(v * 100)}%`, def: 0.7 }),
-        live("Speed", 1 - a.tune.speed, 0, 1, (v) => { a.tune!.speed = Math.round((1 - v) * 100) / 100; }, { fmt: (v) => (v > 0.95 ? "Hard" : v > 0.6 ? "Fast" : v > 0.3 ? "Natural" : "Slow"), def: 0.65 })) : null),
-    h("section", null, h("div", { class: "glabel" }, "Time and pitch"),
+        live("Intensità", a.tune.amount, 0, 1, (v) => { a.tune!.amount = v; }, { fmt: (v) => `${Math.round(v * 100)}%`, def: 0.7 }),
+        live("Velocità", 1 - a.tune.speed, 0, 1, (v) => { a.tune!.speed = Math.round((1 - v) * 100) / 100; }, { fmt: (v) => (v > 0.95 ? "Dura" : v > 0.6 ? "Veloce" : v > 0.3 ? "Naturale" : "Lenta"), def: 0.65 })) : null),
+    h("section", null, h("div", { class: "glabel" }, "Tempo e intonazione"),
       h("div", { class: "row gap" },
-        select(a.warp, [["stretch", "Follow the tempo"], ["repitch", "Follow like tape"], ["off", "Keep its own speed"]], (v) => { app.checkpoint(); a.warp = v; if (v !== "off") a.bpm ??= Math.round(time.bpm(base) * 100) / 100; apply(); }),
-        a.warp === "off" || a.marks?.length ? null : h("label", null, "Recorded at ", h("input", { type: "number", class: "num-in", min: 30, max: 300, step: 0.1, value: (a.bpm ?? p.bpm).toFixed(1), "aria-label": "Original tempo", onchange: (e: Event) => { const v = Number((e.target as HTMLInputElement).value); if (v >= 30 && v <= 300) { app.checkpoint(); a.bpm = v; apply(); } } }), " BPM"),
-        buf ? button("Fit to the clip", () => { app.checkpoint(); delete a.marks; const s = buf.duration - Math.max(0, a.off); a.warp = "stretch"; a.bpm = Math.min(300, Math.max(30, (clip.len * 60) / s)); apply(); }, { class: "sm ghost", title: `Stretch the audio so it lasts exactly ${clip.len} beats` }) : null),
+        select(a.warp, [["stretch", "Segui il tempo"], ["repitch", "Segui come un nastro"], ["off", "Mantieni la sua velocità"]], (v) => { app.checkpoint(); a.warp = v; if (v !== "off") a.bpm ??= Math.round(time.bpm(base) * 100) / 100; apply(); }),
+        a.warp === "off" || a.marks?.length ? null : h("label", null, "Registrato a ", h("input", { type: "number", class: "num-in", min: 30, max: 300, step: 0.1, value: (a.bpm ?? p.bpm).toFixed(1), "aria-label": "Tempo originale", onchange: (e: Event) => { const v = Number((e.target as HTMLInputElement).value); if (v >= 30 && v <= 300) { app.checkpoint(); a.bpm = v; apply(); } } }), " BPM"),
+        buf ? button("Adatta alla clip", () => { app.checkpoint(); delete a.marks; const s = buf.duration - Math.max(0, a.off); a.warp = "stretch"; a.bpm = Math.min(300, Math.max(30, (clip.len * 60) / s)); apply(); }, { class: "sm ghost", title: `Allunga l'audio perché duri esattamente ${clip.len} tempi` }) : null),
       h("div", { class: "krow" },
-        live("Transpose", a.semis ?? 0, -12, 12, (v) => { a.semis = v || undefined; }, { step: 1, bipolar: true, def: 0, fmt: (v) => `${v > 0 ? "+" : ""}${v}` }),
-        button(h("span", null, icon("undo"), "Reverse"), () => { app.checkpoint(); a.reverse = !a.reverse || undefined; apply(); }, { class: `sm ${a.reverse ? "on" : ""}` }))));
-  const comp = h("div", { class: "comp", role: "group", "aria-label": "Takes" });
+        live("Trasponi", a.semis ?? 0, -12, 12, (v) => { a.semis = v || undefined; }, { step: 1, bipolar: true, def: 0, fmt: (v) => `${v > 0 ? "+" : ""}${v}` }),
+        button(h("span", null, icon("undo"), "Inverti"), () => { app.checkpoint(); a.reverse = !a.reverse || undefined; apply(); }, { class: `sm ${a.reverse ? "on" : ""}` }))));
+  const comp = h("div", { class: "comp", role: "group", "aria-label": "Registrazioni" });
   const el = h("div", { class: "editor audio-ed" },
     h("div", { class: "toolbar" }, icon("wave"),
-      h("input", { class: "name-in", value: clip.name, "aria-label": "Clip name", onchange: (e: Event) => { app.checkpoint(); clip.name = (e.target as HTMLInputElement).value; app.changed(); } }),
-      h("span", { class: "muted sm" }, buf ? `${sec(buf.duration)}, ${buf.numberOfChannels > 1 ? "stereo" : "mono"}, ${(buf.sampleRate / 1000).toFixed(1)} kHz` : "Missing"),
-      app.clips.working ? h("span", { class: "working" }, "Working on the audio...") : null,
-      h("div", { class: "seg" }, ...([["move", "Move", "Slide the audio inside the clip"], ["warp", "Warp", "Pin moments of the recording to beats"], ["notes", "Notes", "Move single notes up and down"]] as const).map(([m, l, tip]) => button(l, () => { mode = m; app.render(); }, { class: `sm ${mode === m ? "on" : ""}`, title: tip }))),
-      mode !== "move" && takes.length > 1 ? h("span", { class: "muted sm" }, `Editing ${takes[takeIndex(a)]?.name ?? ""}`) : null,
+      h("input", { class: "name-in", value: clip.name, "aria-label": "Nome della clip", onchange: (e: Event) => { app.checkpoint(); clip.name = (e.target as HTMLInputElement).value; app.changed(); } }),
+      h("span", { class: "muted sm" }, buf ? `${sec(buf.duration)}, ${buf.numberOfChannels > 1 ? "stereo" : "mono"}, ${(buf.sampleRate / 1000).toFixed(1)} kHz` : "Mancante"),
+      app.clips.working ? h("span", { class: "working" }, "Elaboro l'audio...") : null,
+      h("div", { class: "seg" }, ...([["move", "Sposta", "Sposta l'audio dentro la clip"], ["warp", "Warp", "Fissa punti della registrazione sui battiti"], ["notes", "Note", "Sposta singole note su e giù"]] as const).map(([m, l, tip]) => button(l, () => { mode = m; app.render(); }, { class: `sm ${mode === m ? "on" : ""}`, title: tip }))),
+      mode !== "move" && takes.length > 1 ? h("span", { class: "muted sm" }, `Modifica di ${takes[takeIndex(a)]?.name ?? ""}`) : null,
       h("span", { class: "grow" })),
     h("div", { class: "audio-body" }, h("div", { class: "wave-col" }, box, comp), side));
   const paint = () => { draw(); if (takes.length > 1 && box.clientWidth) comp.replaceChildren(...rows()); };

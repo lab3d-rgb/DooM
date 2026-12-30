@@ -47,22 +47,23 @@ async function loopBuffer(project:Project, part:string){
 }
 
 export function generator(create:(p:Project,form:Form)=>void){
-  const dialog=h("dialog",{class:"song-dialog generator","aria-label":"Generate music"});
+  const dialog=h("dialog",{class:"song-dialog generator","aria-label":"Genera musica"});
   const status=h("p",{role:"status"});
   const label=(s:string,el:HTMLElement)=>{el.setAttribute("aria-label",s);return h("label",null,s,el);};
   const number=(min:number,max:number)=>h("input",{type:"number",step:1,min,max,required:true});
-  const choose=(list:string[])=>select(list[0],list.map(s=>[s,s]),()=>{});
-  const form=select<Form>("Loop",[["Loop","Loop · 4 bars"],["Beat","Beat · 4 bars"],["Song","Song · 32 bars"]],()=>{});
+  const IT:Record<string,string>={"Full mix":"Mix completo","Pulse hit":"Colpo Pulse","Shuffle hit":"Colpo Shuffle","Bass hit":"Colpo Bass","Chords hit":"Colpo Chords","Hook hit":"Colpo Hook",Major:"Maggiore",Minor:"Minore",Dorian:"Dorica",Backbeat:"Backbeat","Half time":"Half time",Soft:"Morbido",Bright:"Brillante",Dark:"Scuro"};
+    const choose=(list:string[])=>select(list[0],list.map(s=>[s,IT[s]??s]),()=>{});
+  const form=select<Form>("Loop",[["Loop","Loop · 4 battute"],["Beat","Beat · 4 battute"],["Song","Brano · 32 battute"]],()=>{});
   const part=choose(["Full mix","Pulse","Shuffle","Bass","Chords","Hook","Pulse hit","Shuffle hit","Bass hit","Chords hit","Hook hit"]);
   function syncParts(){
     for(const item of part.options)item.disabled=form.value==="Beat" && !["Full mix","Pulse","Shuffle","Pulse hit","Shuffle hit"].includes(item.value);
     if(part.selectedOptions[0]?.disabled)part.value="Full mix";
-    if(!source)listen.textContent=part.value.endsWith(" hit")?"Preview hit":"Preview loop";
+    if(!source)listen.textContent=part.value.endsWith(" hit")?"Ascolta colpo":"Ascolta loop";
   }
   form.onchange=syncParts;
   const bpm=number(60,200),swing=number(0,60),density=number(0,100),seed=number(0,999999);
   const key=choose(keys), scale=choose(["Major","Minor","Dorian"]),snare=choose(["Backbeat","Half time"]),color=choose(["Soft","Bright","Dark"]);
-  const name=h("input",{placeholder:"My groove",maxLength:40});
+  const name=h("input",{placeholder:"Il mio groove",maxLength:40});
   const hits=Array.from({length:16},(_,i)=>{
     const b=button(String(i+1),()=>{b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));invalidate();});
     b.setAttribute("aria-label","Kick "+(i+1));
@@ -74,7 +75,7 @@ export function generator(create:(p:Project,form:Form)=>void){
   const custom=new Map<string,Recipe>();
   try{
     for(const [k,r] of JSON.parse(localStorage.getItem(bankKey)??"[]"))if(typeof k==="string" && validRecipe(r)) custom.set(k,r);
-  }catch{status.textContent="Could not read saved genres.";}
+  }catch{status.textContent="Impossibile leggere i generi salvati.";}
   const genre=choose(Object.keys(genres));
   for(const k of custom.keys())genre.append(h("option",{value:k},k));
   function setRecipe(r:Recipe){
@@ -93,12 +94,12 @@ export function generator(create:(p:Project,form:Form)=>void){
       gain.gain.setTargetAtTime(0,now,.003);
       source.stop(now+.025);source=undefined;
     }
-    listen.textContent=part.value.endsWith(" hit")?"Preview hit":"Preview loop";
+    listen.textContent=part.value.endsWith(" hit")?"Ascolta colpo":"Ascolta loop";
   }
   function invalidate(){revision++;stop();cached=undefined;status.textContent="";}
   dialog.oninput=invalidate;
   function shuffle(){seed.value=String(((seed.valueAsNumber||0)+1+Math.floor(Math.random()*999999))%1000000);invalidate();}
-  const listen=button("Preview loop",()=>{if(source)stop();else void render("play");});
+  const listen=button("Ascolta loop",()=>{if(source)stop();else void render("play");});
   shuffle();
   const saved=app.project.generator;
   if(saved){
@@ -108,65 +109,65 @@ export function generator(create:(p:Project,form:Form)=>void){
     seed.value=String(saved.seed);form.value=saved.form;syncParts();
   }
   function run(){
-    if(!validRecipe(read()))throw Error("Use 60 to 200 BPM, swing 0 to 60, density 0 to 100 and at least one kick.");
+    if(!validRecipe(read()))throw Error("Usa 60-200 BPM, swing 0-60, densità 0-100 e almeno un colpo di cassa.");
     return generate(read(),form.value as Form,seed.valueAsNumber,name.value.trim()||genre.value);
   }
-  const save=button("Download WAV",()=>void render("download"));
-  const library=button("Save to Samples",()=>void render("library"));
+  const save=button("Scarica WAV",()=>void render("download"));
+  const library=button("Salva nei campioni",()=>void render("library"));
   async function render(action:"play"|"download"|"library"){
     const rev=revision;
     listen.disabled=save.disabled=library.disabled=true;
     try{
       const p=run();
       const hit=part.value.endsWith(" hit");
-      status.textContent="Rendering…";
+      status.textContent="Elaboro…";
       if(action==="play")await app.ctx.resume();
       const buf=cached??await loopBuffer(p,part.value);
       if(rev!==revision||!dialog.open)return;
       cached=buf;
       if(action!=="play"){
         const wav=encodeWav([buf.getChannelData(0),buf.getChannelData(1)],buf.sampleRate);
-        const title=[part.value==="Full mix"?(form.value==="Song"?"Theme":form.value):part.value,p.bpm+" BPM",p.name].join(" ");
+        const title=[part.value==="Full mix"?(form.value==="Song"?"Tema":form.value):part.value,p.bpm+" BPM",p.name].join(" ");
         if(action==="library"){
           try{
             await saveGenerated(title,new Blob([wav.slice()],{type:"audio/wav"}));
-            if(rev===revision)status.textContent="Saved in Samples → Generated.";
-          }catch{if(rev===revision)status.textContent="Could not save. Check device storage or download WAV.";}
+            if(rev===revision)status.textContent="Salvato in Campioni → Generated.";
+          }catch{if(rev===revision)status.textContent="Impossibile salvare. Controlla lo spazio disponibile o scarica il WAV.";}
           return;
         }
         download(title.replace(/[^a-zA-Z0-9 _-]/g,"_")+".wav",wav,"audio/wav");
       }else{
         source=app.ctx.createBufferSource();source.buffer=buf;source.loop=!hit;
         const current=source;
-        source.onended=()=>{if(source===current){source=undefined;listen.textContent="Preview hit";}};
+        source.onended=()=>{if(source===current){source=undefined;listen.textContent="Ascolta colpo";}};
         gain=app.ctx.createGain();
         gain.gain.value=0;
         gain.gain.setTargetAtTime(1,app.ctx.currentTime,.003);
-        source.connect(gain).connect(app.ctx.destination);source.start();listen.textContent="Stop preview";
+        source.connect(gain).connect(app.ctx.destination);source.start();listen.textContent="Ferma anteprima";
       }
-      status.textContent=(hit?"Single hit · ":"4 bars · ")+buf.duration.toFixed(2)+" s · "+p.bpm+" BPM";
-    }catch(e){status.textContent=e instanceof Error?e.message:"Could not render.";}
+      status.textContent=(hit?"Colpo singolo · ":"4 battute · ")+buf.duration.toFixed(2)+" s · "+p.bpm+" BPM";
+    }catch(e){status.textContent=e instanceof Error?e.message:"Impossibile elaborare.";}
     finally{listen.disabled=save.disabled=library.disabled=false;}
   }
-  const store=button("Save genre",()=>{
+  const store=button("Salva genere",()=>{
     const k=name.value.trim(),r=read();
-    if(!k || Object.hasOwn(genres,k) || custom.has(k)){status.textContent="Choose a new genre name.";return;}
-    if(!validRecipe(r)){status.textContent="Check the settings and select a kick.";return;}
+    if(!k || Object.hasOwn(genres,k) || custom.has(k)){status.textContent="Scegli un nuovo nome per il genere.";return;}
+    if(!validRecipe(r)){status.textContent="Controlla le impostazioni e seleziona un colpo di cassa.";return;}
     try{localStorage.setItem(bankKey,JSON.stringify([...custom,[k,r]]));}
-    catch{status.textContent="Could not save this genre on this device.";return;}
-    custom.set(k,r);genre.append(h("option",{value:k},k));genre.value=k;status.textContent="Saved on this device.";
+    catch{status.textContent="Impossibile salvare il genere su questo dispositivo.";return;}
+    custom.set(k,r);genre.append(h("option",{value:k},k));genre.value=k;status.textContent="Salvato su questo dispositivo.";
   });
-  dialog.append(h("div",{class:"song-line"},h("h2",null,"Generate music"),button("Close",()=>dialog.close())),
-    h("div",{class:"recipe"},label("Create",form),label("Genre",genre),label("BPM",bpm),label("Key",key),
-      label("Scale",scale),label("Tone",color),label("Swing %",swing),label("Density %",density),label("Snare",snare),
-      label("Seed",seed),label("Preview / WAV",part),button("Randomize",shuffle)),
-    h("h3",null,"Kick pattern · one bar"),h("div",{class:"kick-map"},hits),
-    h("div",{class:"song-line"},label("Custom genre name",name),store),
-    h("p",null,"Choose four bars or the first hit of a part. Songs use the theme."),
+  dialog.append(h("div",{class:"song-line"},h("h2",null,"Genera musica"),button("Chiudi",()=>dialog.close())),
+    h("div",{class:"recipe"},label("Crea",form),label("Genere",genre),label("BPM",bpm),label("Tonalità",key),
+      label("Scala",scale),label("Timbro",color),label("Swing %",swing),label("Densità %",density),label("Snare",snare),
+      label("Seme",seed),label("Anteprima / WAV",part),button("Casuale",shuffle)),
+    h("h3",null,"Pattern di cassa · una battuta"),h("div",{class:"kick-map"},hits),
+    h("div",{class:"song-line"},label("Nome del genere personalizzato",name),store),
+    h("p",null,"Scegli quattro battute o il primo colpo di una parte. I brani usano il tema."),
     h("div",{class:"song-line"},listen,save,library),status,
-    button("Create new project",()=>{
+    button("Crea nuovo progetto",()=>{
       try {const p=run();stop();create(p,form.value as Form);dialog.close();}
-      catch(e){status.textContent=e instanceof Error?e.message:"Could not save.";}
+      catch(e){status.textContent=e instanceof Error?e.message:"Impossibile salvare.";}
     },{class:"primary"}));
   dialog.onclose=()=>{invalidate();dialog.remove();};
   document.body.append(dialog);dialog.showModal();

@@ -41,7 +41,7 @@ export const findKey = (combo: string) => (combo ? allActions().find((a) => keyO
 
 export function showKey(combo: string): string {
   if (!combo) return "";
-  const names: Record<string, string> = { mod: mac ? "\u2318" : "Ctrl", shift: mac ? "\u21e7" : "Shift", alt: mac ? "\u2325" : "Alt", space: "Space", delete: "Del", escape: "Esc", arrowleft: "\u2190", arrowright: "\u2192", arrowup: "\u2191", arrowdown: "\u2193", enter: "Enter", home: "Home" };
+  const names: Record<string, string> = { mod: mac ? "\u2318" : "Ctrl", shift: mac ? "\u21e7" : "Maiusc", alt: mac ? "\u2325" : "Alt", space: "Spazio", delete: "Canc", escape: "Esc", arrowleft: "\u2190", arrowright: "\u2192", arrowup: "\u2191", arrowdown: "\u2193", enter: "Invio", home: "Home" };
   return combo.split("+").map((k) => names[k] ?? (k.length === 1 ? k.toUpperCase() : k)).join(mac ? "" : "+");
 }
 

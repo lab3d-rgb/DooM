@@ -24,7 +24,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 // big: Sound Design shows the synth with large curves.
 export function deviceView(big = false): HTMLElement {
   const t = app.track;
-  if (!t) return h("div", { class: "empty" }, "No track selected");
+  if (!t) return h("div", { class: "empty" }, "Nessuna traccia selezionata");
   return h("div", { class: "devices" }, ...noteFxPanels(t), instrumentPanel(t, big), ...t.fx.map((_, i) => fxPanel(t, i)), addFx(t));
 }
 
@@ -47,52 +47,52 @@ function instrumentPanel(t: Track, big = false): HTMLElement {
         const inst = app.engine.channels.get(t.id)?.inst;
         if (inst instanceof Synth && ["gain", "cutoff", "res", "lfoRate"].includes(key)) inst.update();
         app.changed({ render: false }); }, ...extra });
-    const waves: [Wave, string][] = [["sawtooth", "Saw"], ["square", "Square"], ["triangle", "Triangle"], ["sine", "Sine"], ["pulse", "Pulse 25%"], ["organ", "Organ"], ["vocal", "Vocal"]];
+    const waves: [Wave, string][] = [["sawtooth", "Dente di sega"], ["square", "Quadra"], ["triangle", "Triangolare"], ["sine", "Sinusoide"], ["pulse", "Pulse 25%"], ["organ", "Organo"], ["vocal", "Voce"]];
     const ws = (key: "wave1" | "wave2") => select(p[key], waves, (v) => { p[key] = v; if (key === "wave1") { delete p.harmonics; delete p.frameB; delete p.morph; } app.changed(); });
     return panel("Synth", t.hue, [
-      group("Oscillators", h("div", { class: "stack" }, h("label", null, "Osc 1 ", ws("wave1")), h("label", null, "Osc 2 ", ws("wave2"))),
+      group("Oscillatori", h("div", { class: "stack" }, h("label", null, "Osc 1 ", ws("wave1")), h("label", null, "Osc 2 ", ws("wave2"))),
         k("mix", "Mix", 0, 1, { fmt: pct }), k("detune", "Detune", -50, 50, { bipolar: true, fmt: (v) => `${v.toFixed(0)}c` }),
         k("octave2", "Oct 2", -2, 2, { step: 1, bipolar: true, fmt: (v) => `${v > 0 ? "+" : ""}${v}` }), k("fm", "FM", 0, 1, { fmt: pct }),
         k("sub", "Sub", 0, 1, { fmt: pct }), k("noise", "Noise", 0, 1, { fmt: pct })),
-      group("Voice", k("unison", "Unison", 1, 7, { step: 1, fmt: (v) => String(v) }), k("spread", "Spread", 0, 50, { fmt: (v) => `${v.toFixed(0)}c` }),
+      group("Voci", k("unison", "Unison", 1, 7, { step: 1, fmt: (v) => String(v) }), k("spread", "Spread", 0, 50, { fmt: (v) => `${v.toFixed(0)}c` }),
         k("glide", "Glide", 0, 0.5, { fmt: sec }), k("gain", "Level", 0, 1, { fmt: pct }),
         button(p.mono ? "Mono" : "Poly", () => { p.mono = !p.mono; app.changed(); }, { class: `sm ${p.mono ? "on" : ""}` })),
-      group("Filter", select(p.filter, [["lowpass", "Low-pass"], ["highpass", "High-pass"], ["bandpass", "Band-pass"]], (v) => { p.filter = v; app.changed({ render: false }); }),
+      group("Filtro", select(p.filter, [["lowpass", "Passa-basso"], ["highpass", "Passa-alto"], ["bandpass", "Passa-banda"]], (v) => { p.filter = v; app.changed({ render: false }); }),
         k("cutoff", "Cutoff", 40, 18000, { curve: "log", fmt: hz }), k("res", "Res", 0.1, 25, { curve: "log", fmt: fmtNum }),
         filterShape(p, big), k("fenv", "Env amt", 0, 8000, { fmt: hz }), k("keytrack", "Key trk", 0, 1, { fmt: pct })),
-      group("Amp envelope", ampShape(p, "a", "d", "s", "r", big), k("a", "Attack", 0.001, 4, { curve: "log", fmt: sec }), k("d", "Decay", 0.01, 4, { curve: "log", fmt: sec }), k("s", "Sustain", 0, 1, { fmt: pct }), k("r", "Release", 0.01, 6, { curve: "log", fmt: sec })),
-      group("Filter envelope", ampShape(p, "fa", "fd", "fs", "fr", big), k("fa", "Attack", 0.001, 4, { curve: "log", fmt: sec }), k("fd", "Decay", 0.01, 4, { curve: "log", fmt: sec }), k("fs", "Sustain", 0, 1, { fmt: pct }), k("fr", "Release", 0.01, 6, { curve: "log", fmt: sec })),
+      group("Inviluppo di ampiezza", ampShape(p, "a", "d", "s", "r", big), k("a", "Attack", 0.001, 4, { curve: "log", fmt: sec }), k("d", "Decay", 0.01, 4, { curve: "log", fmt: sec }), k("s", "Sustain", 0, 1, { fmt: pct }), k("r", "Release", 0.01, 6, { curve: "log", fmt: sec })),
+      group("Inviluppo del filtro", ampShape(p, "fa", "fd", "fs", "fr", big), k("fa", "Attack", 0.001, 4, { curve: "log", fmt: sec }), k("fd", "Decay", 0.01, 4, { curve: "log", fmt: sec }), k("fs", "Sustain", 0, 1, { fmt: pct }), k("fr", "Release", 0.01, 6, { curve: "log", fmt: sec })),
       group("LFO", k("lfoRate", "Rate", 0.05, 20, { curve: "log", fmt: (v) => `${fmtNum(v)}Hz` }), k("lfoCutoff", "> Cutoff", 0, 1, { fmt: pct }), k("lfoPitch", "> Pitch", 0, 1, { fmt: pct })),
-      group("Preset", presetSelect(t, p), button("Browse", () => { browser.section = "sounds"; toggleBrowser(true); }, { class: "xs ghost" })),
+      group("Preset", presetSelect(t, p), button("Sfoglia", () => { browser.section = "sounds"; toggleBrowser(true); }, { class: "xs ghost" })),
     ]);
   }
   if (ins.type === "drums") {
     const pads = ins.params.pads;
-    const kitSel = select(KITS.find((k) => k.name === ins.params.kit)?.id ?? "", [["", ins.params.kit ?? "Custom"], ...KITS.map((k) => [k.id, k.name] as [string, string])], async (v) => {
+    const kitSel = select(KITS.find((k) => k.name === ins.params.kit)?.id ?? "", [["", ins.params.kit ?? "Personalizzato"], ...KITS.map((k) => [k.id, k.name] as [string, string])], async (v) => {
       const kit = KITS.find((k) => k.id === v);
       if (!kit) return;
       app.checkpoint();
       ins.params.pads = await resolveKit(kit);
       ins.params.kit = kit.name;
       app.changed({ rebuild: t });
-      const r = await app.ensureSamples(undefined, (d, n) => { if (n > 3 && d === n) toast(`${kit.name} ready`); });
-      if (r.failed) toast(`${r.failed} samples could not be loaded`, "error");
+      const r = await app.ensureSamples(undefined, (d, n) => { if (n > 3 && d === n) toast(`${kit.name} pronto`); });
+      if (r.failed) toast(`${r.failed} campioni non caricati`, "error");
       app.changed({ rebuild: t });
     }, "xs");
     return panel("Drum machine", t.hue, [
-      h("div", { class: "kit-row" }, h("span", { class: "glabel" }, "Kit"), kitSel, button("Browse kits", () => { browser.section = "drums"; toggleBrowser(true); }, { class: "xs ghost" }),
-        h("span", { class: "muted xs" }, `Sounds you pick in the browser go to the selected pad: ${padName(pads[app.selPad]?.name ?? "")}.`)),
+      h("div", { class: "kit-row" }, h("span", { class: "glabel" }, "Kit"), kitSel, button("Sfoglia kit", () => { browser.section = "drums"; toggleBrowser(true); }, { class: "xs ghost" }),
+        h("span", { class: "muted xs" }, `I suoni scelti nella libreria vanno nel pad selezionato: ${padName(pads[app.selPad]?.name ?? "")}.`)),
       h("div", { class: "pads" }, ...pads.map((pad, i) => h("div", { class: `pad ${pad.sample ? "has-sample" : ""} ${app.selPad === i ? "sel" : ""}`, onclick: () => { if (app.selPad !== i) { app.selPad = i; app.render(); } } },
-        h("div", { class: "pad-top" }, button(padName(pad.name), () => app.engine.audition(t.id, 36 + i, 0.9), { class: "padhit", title: `Play ${padName(pad.name)} (note ${noteName(36 + i)}, "${pad.name}" in code)` }), 
+        h("div", { class: "pad-top" }, button(padName(pad.name), () => app.engine.audition(t.id, 36 + i, 0.9), { class: "padhit", title: `Suona ${padName(pad.name)} (note ${noteName(36 + i)}, "${pad.name}" in code)` }), 
           button(icon("folder"), async () => {
             const [f] = await pickFile("audio/*");
             if (!f) return;
             const sid = uid("s");
-            try { await app.addSample(f, sid); } catch { toast("Could not decode that audio file", "error"); return; }
+            try { await app.addSample(f, sid); } catch { toast("Impossibile decodificare il file audio", "error"); return; }
             app.checkpoint(); pad.sample = sid; pad.name = f.name.replace(/\.[^.]+$/, "").slice(0, 8).toLowerCase() || pad.name;
             app.changed({ rebuild: t });
-          }, { class: "xs ghost", title: "Replace this pad with an audio sample" }),
-          pad.sample ? button(icon("x"), () => { app.checkpoint(); delete pad.sample; app.changed({ rebuild: t }); }, { class: "xs ghost", title: "Back to the synthesized sound" }) : null),
+          }, { class: "xs ghost", title: "Sostituisci questo pad con un campione audio" }),
+          pad.sample ? button(icon("x"), () => { app.checkpoint(); delete pad.sample; app.changed({ rebuild: t }); }, { class: "xs ghost", title: "Torna al suono sintetizzato" }) : null),
         h("div", { class: "krow" },
           knob({ label: "Tune", size: "s", value: pad.tune, min: -24, max: 24, bipolar: true, def: 0, fmt: (v) => `${v > 0 ? "+" : ""}${v.toFixed(0)}`, onInput: (v) => { pad.tune = v; app.changed({ render: false }); } }),
           knob({ label: "Decay", size: "s", value: pad.decay, min: 0.1, max: 4, curve: "log", def: 1, fmt: (v) => `${v.toFixed(1)}x`, onInput: (v) => { pad.decay = v; app.changed({ render: false }); } }),
@@ -107,11 +107,11 @@ function instrumentPanel(t: Track, big = false): HTMLElement {
     if (zones.length) {
       const loaded = zones.filter((z) => app.samples.has(z.s)).length;
       return panel(p.name ? `Sampler: ${p.name}` : "Sampler", t.hue, [
-        group("Instrument", h("div", { class: "stack" },
-          h("strong", null, p.name ?? "Multisample"),
+        group("Strumento", h("div", { class: "stack" },
+          h("strong", null, p.name ?? "Multicampione"),
           h("span", { class: "muted xs" }, `${zones.length} zones, ${new Set(zones.map((z) => z.vlo)).size} velocity layers${loaded < zones.length ? `, ${loaded} loaded` : ""}`),
-          button("Browse instruments", () => { browser.section = "instruments"; toggleBrowser(true); }, { class: "xs ghost" }))),
-        group("Key map", keymap(zones.map((z) => [z.lo, z.hi, z.root]))),
+          button("Sfoglia strumenti", () => { browser.section = "instruments"; toggleBrowser(true); }, { class: "xs ghost" }))),
+        group("Mappa dei tasti", keymap(zones.map((z) => [z.lo, z.hi, z.root]))),
         group("Play",
           knob({ label: "Attack", value: p.a, min: 0.001, max: 2, curve: "log", fmt: sec, onInput: (v) => { p.a = v; app.changed({ render: false }); } }),
           knob({ label: "Release", value: p.r, min: 0.01, max: 6, curve: "log", fmt: sec, onInput: (v) => { p.r = v; app.changed({ render: false }); } }),
@@ -121,18 +121,18 @@ function instrumentPanel(t: Track, big = false): HTMLElement {
       ]);
     }
     return panel("Sampler", t.hue, [
-      group("Sample", button(buf ? `${buf.duration.toFixed(2)}s loaded` : "Load sample", async () => {
+      group("Campione", button(buf ? `${buf.duration.toFixed(2)}s caricati` : "Carica campione", async () => {
         const [f] = await pickFile("audio/*");
         if (!f) return;
         const sid = uid("s");
-        try { await app.addSample(f, sid); } catch { toast("Could not decode that audio file", "error"); return; }
+        try { await app.addSample(f, sid); } catch { toast("Impossibile decodificare il file audio", "error"); return; }
         app.checkpoint(); p.sample = sid; app.changed({ rebuild: t });
-      }), h("span", { class: "muted sm" }, "Plays chromatically from the root note. Drop files here too.")),
+      }), h("span", { class: "muted sm" }, "Suona cromaticamente a partire dalla nota fondamentale. Puoi anche trascinare qui i file.")),
       group("Play", knob({ label: "Root", value: p.root, min: 24, max: 96, step: 1, fmt: noteName, onInput: (v) => { p.root = v; app.changed({ render: false }); } }),
         knob({ label: "Attack", value: p.a, min: 0.001, max: 2, curve: "log", fmt: sec, onInput: (v) => { p.a = v; app.changed({ render: false }); } }),
         knob({ label: "Release", value: p.r, min: 0.01, max: 4, curve: "log", fmt: sec, onInput: (v) => { p.r = v; app.changed({ render: false }); } }),
         knob({ label: "Level", value: p.gain, min: 0, max: 1.5, fmt: pct, onInput: (v) => { p.gain = v; app.changed({ render: false }); } }),
-        button(p.loop ? "Loop on" : "Loop off", () => { p.loop = !p.loop; app.changed(); }, { class: `sm ${p.loop ? "on" : ""}` }), p.loop ? h("span") : holdButton(p)),
+        button(p.loop ? "Loop attivo" : "Loop spento", () => { p.loop = !p.loop; app.changed(); }, { class: `sm ${p.loop ? "on" : ""}` }), p.loop ? h("span") : holdButton(p)),
     ]);
   }
   if (ins.type === "audio") return audioPanel(t, ins.params);
@@ -140,39 +140,39 @@ function instrumentPanel(t: Track, big = false): HTMLElement {
   const p = ins.params;
   const outs = app.midi.outputs;
   return panel("MIDI out", t.hue, [
-    group("Destination",
+    group("Destinazione",
       outs.length ? select(p.port || outs[0].name || "", outs.map((o) => [o.name ?? o.id, o.name ?? o.id] as [string, string]), (v) => { p.port = v; app.changed({ render: false }); })
-        : button("Connect MIDI", async () => { await app.midi.init(); app.render(); if (app.midi.error) toast(app.midi.error, "error"); }),
+        : button("Collega MIDI", async () => { await app.midi.init(); app.render(); if (app.midi.error) toast(app.midi.error, "error"); }),
       knob({ label: "Channel", value: p.channel, min: 1, max: 16, step: 1, fmt: (v) => String(v), onInput: (v) => { p.channel = v; app.changed({ render: false }); } })),
-    h("p", { class: "muted sm" }, "Clips and code on this track play another instrument: a hardware synth, or another DAW through a virtual MIDI port (IAC Driver on macOS, loopMIDI on Windows)."),
+    h("p", { class: "muted sm" }, "Le clip e il codice di questa traccia suonano un altro strumento: un synth hardware o un'altra DAW tramite una porta MIDI virtuale (IAC Driver su macOS, loopMIDI su Windows)."),
   ]);
 }
 
-const holdButton = (p: SamplerParams) => button("Hold long notes", () => { app.checkpoint(); p.hold = !holds(p); app.changed(); }, { class: `sm ${holds(p) ? "on" : ""}`, title: "Strings, winds and pads keep sounding for as long as the note lasts. Pianos and plucks still die away" });
+const holdButton = (p: SamplerParams) => button("Sostieni le note lunghe", () => { app.checkpoint(); p.hold = !holds(p); app.changed(); }, { class: `sm ${holds(p) ? "on" : ""}`, title: "Archi, fiati e pad suonano per tutta la durata della nota. Pianoforti e corde pizzicate si smorzano comunque" });
 
 function audioPanel(t: Track, p: AudioParams) {
-  const list = select(p.input, [["", "Default input"]], (v) => { p.input = v; app.changed({ render: false }); void listen(); });
-  list.setAttribute("aria-label", "Input");
+  const list = select(p.input, [["", "Ingresso predefinito"]], (v) => { p.input = v; app.changed({ render: false }); void listen(); });
+  list.setAttribute("aria-label", "Ingresso");
   void AudioIn.devices().then((ds) => { for (const d of ds) list.append(h("option", { value: d.id, selected: d.id === p.input }, d.name)); });
   const mic = audioIn(), level = h("div", { class: "in-meter" });
   const listen = async () => {
     try { await mic.start(p.input, p.mono); monitor(t); app.render(); } catch (e) { toast(e instanceof Error ? e.message : String(e), "error"); }
   };
   if (mic.open) level.append(meter(() => [peakDb(mic.meter!)], "wide"));
-  else level.append(button(h("span", null, icon("mic"), "Check the level"), listen, { class: "sm" }));
-  return panel("Audio input", t.hue, [
-    group("Input", h("div", { class: "stack" }, list, level)),
-    group("Options", h("div", { class: "stack" },
-      h("label", null, h("input", { type: "checkbox", checked: p.mono, onchange: (e: Event) => { p.mono = (e.target as HTMLInputElement).checked; app.changed({ render: false }); if (mic.open) void listen(); } }), "Mono (one mic or instrument)"),
-      h("label", { title: "Wear headphones, or the speakers feed back into the mic" }, h("input", { type: "checkbox", checked: p.monitor, onchange: (e: Event) => { p.monitor = (e.target as HTMLInputElement).checked; app.changed({ render: false }); void listen(); } }), "Hear myself (use headphones)"))),
-    group("Capture", h("div", { class: "stack" },
-      button(h("span", null, icon("rec"), rec.on ? "Stop" : "Record"), () => toggleRecord(), { class: `rec-big ${rec.on ? "on" : ""}`, tip: "Records onto the timeline from the bar the playhead is in" }),
-      button(h("span", null, icon("folder"), "Import audio"), async () => { const f = await pickFile("audio/*", true); if (f.length) await importAudio(f, { track: t }); }, { class: "sm ghost" }))),
+  else level.append(button(h("span", null, icon("mic"), "Controlla il livello"), listen, { class: "sm" }));
+  return panel("Ingresso audio", t.hue, [
+    group("Ingresso", h("div", { class: "stack" }, list, level)),
+    group("Opzioni", h("div", { class: "stack" },
+      h("label", null, h("input", { type: "checkbox", checked: p.mono, onchange: (e: Event) => { p.mono = (e.target as HTMLInputElement).checked; app.changed({ render: false }); if (mic.open) void listen(); } }), "Mono (un microfono o strumento)"),
+      h("label", { title: "Usa le cuffie, altrimenti le casse rientrano nel microfono" }, h("input", { type: "checkbox", checked: p.monitor, onchange: (e: Event) => { p.monitor = (e.target as HTMLInputElement).checked; app.changed({ render: false }); void listen(); } }), "Ascoltami (usa le cuffie)"))),
+    group("Cattura", h("div", { class: "stack" },
+      button(h("span", null, icon("rec"), rec.on ? "Ferma" : "Registra"), () => toggleRecord(), { class: `rec-big ${rec.on ? "on" : ""}`, tip: "Registra sulla timeline dalla battuta in cui si trova il cursore" }),
+      button(h("span", null, icon("folder"), "Importa audio"), async () => { const f = await pickFile("audio/*", true); if (f.length) await importAudio(f, { track: t }); }, { class: "sm ghost" }))),
   ], [], "mic");
 }
 
 function presetSelect(t: Track, p: SynthParams) {
-  const s = h("select", { class: "sel xs" }, h("option", { value: "" }, "Choose..."),
+  const s = h("select", { class: "sel xs" }, h("option", { value: "" }, "Scegli..."),
     ...[...new Set(SYNTH_PRESETS.map((x) => x.cat))].map((cat) => h("optgroup", { label: cat },
       ...SYNTH_PRESETS.filter((x) => x.cat === cat).map((x) => h("option", { value: x.name }, x.name))))) as HTMLSelectElement;
   s.addEventListener("change", () => {
@@ -219,8 +219,8 @@ function fxPanel(t: Track, i: number): HTMLElement {
   f.p = params;
   const fmt = (k: string) => (v: number) => {
     const u = FX_PARAM[k]?.[1];
-    return k === "mode" ? ["Low", "High", "Band"][Math.round(v)] ?? "Low" : k === "pingpong" ? (v > 0.5 ? "On" : "Off")
-      : k === "lowCut" && v < 21 ? "Off" : k === "highCut" && v > 19500 ? "Off" : k === "floor" && v < -59 ? "Silent"
+    return k === "mode" ? ["Basso", "Alto", "Banda"][Math.round(v)] ?? "Basso" : k === "pingpong" ? (v > 0.5 ? "On" : "Off")
+      : k === "lowCut" && v < 21 ? "Off" : k === "highCut" && v > 19500 ? "Off" : k === "floor" && v < -59 ? "Silenzio"
       : u === "Hz" && k !== "rate" ? hz(v) : u === "dB" ? `${v > 0 && FX_RANGES[k][0] < 0 && FX_RANGES[k][1] > 0 ? "+" : ""}${v.toFixed(1)}` : u === "s" ? sec(v)
       : u === "beats" ? beatName(v) : FX_RANGES[k][1] === 1 && FX_RANGES[k][0] === 0 ? pct(v) : fmtNum(v);
   };
@@ -254,14 +254,14 @@ function fxPanel(t: Track, i: number): HTMLElement {
     body = [c.el, h("div", { class: "krow" }, ...names.map(mk))];
   } else if (f.type === "duck") {
     const others = app.project.tracks.filter((x) => x !== t && x.instrument.type !== "midi");
-    body = [h("label", { class: "stack" }, "Dips when this plays", select(f.key ?? "", [["", "Choose a track..."], ...others.map((x) => [x.id, x.name] as [string, string])], (v) => { app.checkpoint(); f.key = v || undefined; app.changed({ rebuild: t }); })), h("div", { class: "krow" }, ...names.map(mk))];
+    body = [h("label", { class: "stack" }, "Si abbassa quando suona", select(f.key ?? "", [["", "Scegli una traccia..."], ...others.map((x) => [x.id, x.name] as [string, string])], (v) => { app.checkpoint(); f.key = v || undefined; app.changed({ rebuild: t }); })), h("div", { class: "krow" }, ...names.map(mk))];
   } else if (f.type === "plugin" && f.plugin) body = [pluginPanel(t, f.id, f.plugin)];
   else body = [h("div", { class: "krow" }, ...names.map(mk))];
   const el = panel(f.plugin?.name ?? FX_LABEL[f.type], (t.hue + 30) % 360, body, [
-    button(icon("power"), () => { app.checkpoint(); f.on = !f.on; app.changed({ rebuild: t }); }, { class: `xs ghost ${f.on ? "on" : ""}`, title: f.on ? "Bypass" : "Enable" }),
-    button("<", () => move(-1), { class: "xs ghost", title: "Move left" }),
-    button(">", () => move(1), { class: "xs ghost", title: "Move right" }),
-    button(icon("x"), () => { app.checkpoint(); t.fx.splice(i, 1); t.auto = t.auto?.filter((l) => !l.target.startsWith(`fx:${f.id}:`)); app.changed({ rebuild: t }); }, { class: "xs ghost", title: "Remove" }),
+    button(icon("power"), () => { app.checkpoint(); f.on = !f.on; app.changed({ rebuild: t }); }, { class: `xs ghost ${f.on ? "on" : ""}`, title: f.on ? "Escludi" : "Attiva" }),
+    button("<", () => move(-1), { class: "xs ghost", title: "Sposta a sinistra" }),
+    button(">", () => move(1), { class: "xs ghost", title: "Sposta a destra" }),
+    button(icon("x"), () => { app.checkpoint(); t.fx.splice(i, 1); t.auto = t.auto?.filter((l) => !l.target.startsWith(`fx:${f.id}:`)); app.changed({ rebuild: t }); }, { class: "xs ghost", title: "Rimuovi" }),
   ], f.type);
   if (!f.on) el.classList.add("off");
   return el;
@@ -269,7 +269,7 @@ function fxPanel(t: Track, i: number): HTMLElement {
 
 const beatName = (v: number) => ({ 0.125: "1/32", 0.25: "1/16", 0.5: "1/8", 0.75: "1/8 dot", 1: "1/4", 1.5: "1/4 dot", 2: "1/2", 4: "1 bar" })[Math.round(v * 1000) / 1000] ?? `${v.toFixed(2)} bt`;
 
-export const FX_GROUPS: [string, FxType[]][] = [["Tone", ["eq", "filter", "drive", "crusher"]], ["Level", ["comp", "gate", "limiter", "duck"]], ["Space", ["reverb", "delay", "width"]], ["Movement", ["chorus", "phaser", "tremolo"]]];
+export const FX_GROUPS: [string, FxType[]][] = [["Tone", ["eq", "filter", "drive", "crusher"]], ["Level", ["comp", "gate", "limiter", "duck"]], ["Spazio", ["reverb", "delay", "width"]], ["Movimento", ["chorus", "phaser", "tremolo"]]];
 export function addEffect(t: Track, type: FxType, at = t.fx.length) {
   app.checkpoint();
   const kick = type === "duck" ? app.project.tracks.find((x) => x !== t && /kick/i.test(x.name)) ?? app.project.tracks.find((x) => x !== t && x.instrument.type === "drums") : undefined;
@@ -280,13 +280,13 @@ export function addEffect(t: Track, type: FxType, at = t.fx.length) {
 // Ready-made chains, each a starting point for one kind of sound.
 type Step = [FxType, Record<string, number>];
 export const CHAINS: { name: string; for: string; fx: Step[]; a?: number; b?: number }[] = [
-  { name: "Lead vocal", for: "Clear, even and close", a: 0.16, b: 0.08, fx: [["gate", { open: -52, floor: -18, hold: 0.25 }], ["eq", { lowCut: 90, mid: -2.5, midFreq: 320, midQ: 1, mid2: 2, mid2Freq: 3800, high: 3, highFreq: 9500 }], ["comp", { threshold: -22, ratio: 3.5, attack: 0.006, release: 0.12, makeup: 5 }]] },
-  { name: "Backing vocals", for: "Wide and behind the lead", a: 0.3, fx: [["eq", { lowCut: 180, mid: -3, midFreq: 500, high: 2 }], ["comp", { threshold: -26, ratio: 5, attack: 0.004, release: 0.14, makeup: 5 }], ["chorus", { rate: 0.35, depth: 0.003, mix: 0.3 }], ["width", { width: 1.5, monoBelow: 150 }]] },
-  { name: "Acoustic guitar", for: "Open, no boom", a: 0.12, fx: [["eq", { lowCut: 85, low: -2, lowFreq: 180, mid: -1.5, midFreq: 400, high: 2.5, highFreq: 8000 }], ["comp", { threshold: -20, ratio: 2.5, attack: 0.018, release: 0.18, makeup: 2.5 }]] },
-  { name: "Electric guitar", for: "Warm drive and room", a: 0.1, fx: [["drive", { amount: 0.22, tone: 5200, mix: 0.7 }], ["eq", { lowCut: 95, mid: 1.5, midFreq: 900, highCut: 11000 }]] },
-  { name: "Bass", for: "Solid and centered", fx: [["comp", { threshold: -20, ratio: 4, attack: 0.02, release: 0.16, makeup: 4 }], ["drive", { amount: 0.08, tone: 4000, mix: 0.35 }], ["width", { width: 1, monoBelow: 160 }]] },
-  { name: "Drum bus", for: "Glue and snap", fx: [["comp", { threshold: -16, ratio: 3, attack: 0.025, release: 0.1, makeup: 2.5 }], ["drive", { amount: 0.06, tone: 14000, mix: 0.4 }]] },
-  { name: "Pads and keys", for: "Soft, wide and out of the way", a: 0.25, fx: [["eq", { lowCut: 140, mid: -2, midFreq: 350 }], ["chorus", { rate: 0.4, depth: 0.004, mix: 0.3 }], ["width", { width: 1.35, monoBelow: 180 }]] },
+  { name: "Lead vocal", for: "Chiaro, uniforme e vicino", a: 0.16, b: 0.08, fx: [["gate", { open: -52, floor: -18, hold: 0.25 }], ["eq", { lowCut: 90, mid: -2.5, midFreq: 320, midQ: 1, mid2: 2, mid2Freq: 3800, high: 3, highFreq: 9500 }], ["comp", { threshold: -22, ratio: 3.5, attack: 0.006, release: 0.12, makeup: 5 }]] },
+  { name: "Backing vocals", for: "Ampie e dietro la voce principale", a: 0.3, fx: [["eq", { lowCut: 180, mid: -3, midFreq: 500, high: 2 }], ["comp", { threshold: -26, ratio: 5, attack: 0.004, release: 0.14, makeup: 5 }], ["chorus", { rate: 0.35, depth: 0.003, mix: 0.3 }], ["width", { width: 1.5, monoBelow: 150 }]] },
+  { name: "Acoustic guitar", for: "Aperta, senza rimbombo", a: 0.12, fx: [["eq", { lowCut: 85, low: -2, lowFreq: 180, mid: -1.5, midFreq: 400, high: 2.5, highFreq: 8000 }], ["comp", { threshold: -20, ratio: 2.5, attack: 0.018, release: 0.18, makeup: 2.5 }]] },
+  { name: "Electric guitar", for: "Drive caldo e ambiente", a: 0.1, fx: [["drive", { amount: 0.22, tone: 5200, mix: 0.7 }], ["eq", { lowCut: 95, mid: 1.5, midFreq: 900, highCut: 11000 }]] },
+  { name: "Bass", for: "Solido e centrato", fx: [["comp", { threshold: -20, ratio: 4, attack: 0.02, release: 0.16, makeup: 4 }], ["drive", { amount: 0.08, tone: 4000, mix: 0.35 }], ["width", { width: 1, monoBelow: 160 }]] },
+  { name: "Drum bus", for: "Compatto e incisivo", fx: [["comp", { threshold: -16, ratio: 3, attack: 0.025, release: 0.1, makeup: 2.5 }], ["drive", { amount: 0.06, tone: 14000, mix: 0.4 }]] },
+  { name: "Pads and keys", for: "Morbidi, ampi e discreti", a: 0.25, fx: [["eq", { lowCut: 140, mid: -2, midFreq: 350 }], ["chorus", { rate: 0.4, depth: 0.004, mix: 0.3 }], ["width", { width: 1.35, monoBelow: 180 }]] },
 ];
 export function applyChain(t: Track, name: string) {
   const c = CHAINS.find((x) => x.name === name);
@@ -300,9 +300,9 @@ export function applyChain(t: Track, name: string) {
 }
 
 function addFx(t: Track) {
-  return h("div", { class: "addfx" }, h("div", { class: "addfx-head" }, h("span", { class: "glabel" }, "Add effect"),
-      h("label", { class: "xs" }, "or a chain ", (() => { const s = select("", [["", "Choose..."], ...CHAINS.map((c) => [c.name, `${c.name}: ${c.for.toLowerCase()}`] as [string, string])], (v) => { if (v && (!t.fx.length || confirm(`Replace the effects on ${t.name} with "${v}"?`))) applyChain(t, v); }, "xs"); s.setAttribute("aria-label", "Effect chain"); return s; })())),
+  return h("div", { class: "addfx" }, h("div", { class: "addfx-head" }, h("span", { class: "glabel" }, "Aggiungi effetto"),
+      h("label", { class: "xs" }, "o una catena ", (() => { const s = select("", [["", "Scegli..."], ...CHAINS.map((c) => [c.name, `${c.name}: ${c.for.toLowerCase()}`] as [string, string])], (v) => { if (v && (!t.fx.length || confirm(`Sostituire gli effetti di ${t.name} con "${v}"?`))) applyChain(t, v); }, "xs"); s.setAttribute("aria-label", "Catena di effetti"); return s; })())),
     h("div", { class: "addfx-cols" }, noteFxMenu(t), ...FX_GROUPS.map(([g, types]) => h("div", null, h("div", { class: "dim xs" }, g),
       ...types.map((type) => button(h("span", null, icon(type), " ", FX_LABEL[type]), () => addEffect(t, type), { class: "sm ghost", tip: FX_ABOUT[type] })))),
-      h("div", null, h("div", { class: "dim xs" }, "More"), button(h("span", null, icon("plugin"), " Plugin..."), pluginDialog, { class: "sm ghost", tip: "Add an effect or instrument made for browsers" }))));
+      h("div", null, h("div", { class: "dim xs" }, "Altro"), button(h("span", null, icon("plugin"), " Plugin..."), pluginDialog, { class: "sm ghost", tip: "Aggiungi un effetto o uno strumento per browser" }))));
 }

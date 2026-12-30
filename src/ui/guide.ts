@@ -71,20 +71,20 @@ export function guideCard(): HTMLElement | null {
   const s = song.steps[guide.at];
   const n = song.steps.length;
   const entry = app.engine.slots.get(app.selTrack)?.enterAt;
-  return h("aside", { class: "guide", role: "dialog", "aria-label": `Guided build: ${song.name}` },
+  return h("aside", { class: "guide", role: "dialog", "aria-label": `Costruzione guidata: ${song.name}` },
     h("div", { class: "guide-top" },
-      h("span", { class: "muted xs" }, `${song.name} · step ${guide.at + 1} of ${n}`),
-      button(icon("x"), () => { guide.open = false; app.render(); }, { class: "xs ghost", title: "Close the guide" })),
+      h("span", { class: "muted xs" }, `${song.name} · passo ${guide.at + 1} di ${n}`),
+      button(icon("x"), () => { guide.open = false; app.render(); }, { class: "xs ghost", title: "Chiudi la guida" })),
     h("div", { class: "guide-bar" }, h("i", { style: `width:${((guide.at + 1) / n) * 100}%` })),
     h("h3", null, s?.title ?? ""),
     h("p", null, s?.say ?? ""),
     entry !== undefined && app.engine.playing
-      ? h("span", { class: "xs muted" }, `${app.track?.name} starts at bar ${entry / 4 + 1}`)
+      ? h("span", { class: "xs muted" }, `${app.track?.name} inizia alla battuta ${entry / 4 + 1}`)
       : null,
     h("div", { class: "row gap" },
-      button("Back", () => goto(Math.max(0, guide.at - 1)), { class: "sm ghost", active: false }),
-      button(h("span", null, needle(app.engine.playing, "mini"), "Listen"), listen, { class: "sm" }),
+      button("Indietro", () => goto(Math.max(0, guide.at - 1)), { class: "sm ghost", active: false }),
+      button(h("span", null, needle(app.engine.playing, "mini"), "Ascolta"), listen, { class: "sm" }),
       guide.at < n - 1
-        ? button("Next step", () => goto(guide.at + 1), { class: "sm primary" })
-        : button("Finish build", () => { guide.open = false; app.view = "arrange"; app.render(); }, { class: "sm primary" })));
+        ? button("Passo successivo", () => goto(guide.at + 1), { class: "sm primary" })
+        : button("Completa", () => { guide.open = false; app.view = "arrange"; app.render(); }, { class: "sm primary" })));
 }

@@ -73,7 +73,7 @@ async function setup() {
 
 // Two or four decks. The extra two cost no processing until somebody asks for them.
 function useDecks(n: 2 | 4) {
-  if (dj.decks.slice(n).some((d) => d.playing)) return toast("Stop decks C and D first", "error");
+  if (dj.decks.slice(n).some((d) => d.playing)) return toast("Prima ferma i deck C e D", "error");
   while (dj.made.length < n) {
     const d = new Deck(app.ctx, app.engine.djBus, djOut.cue, dj.made.length);
     d.onUpdate = refresh;
@@ -128,8 +128,8 @@ const percent = (v: number) => `${Math.round(v * 100)}`;
 function registerControls() {
   dj.pads.forEach((id, n) => btn(`[Sampler${n + 1}].start_play`, `Pad ${n + 1}`, () => firePad(id)));
   param("[Master].crossfader", { label: "Crossfader", min: 0, max: 1, def: 0.5, get: () => dj.xfader, set: (v) => { dj.xfader = v; applyXfader(); } });
-  param("[Master].headMix", { label: "Headphone mix", min: 0, max: 1, def: 0, fmt: (v) => (v < 0.01 ? "cue" : v > 0.99 ? "main" : percent(v)), get: () => djOut.mix, set: (v) => { djOut.mix = v; } });
-  param("[Master].headGain", { label: "Headphone level", min: 0, max: 1, def: 0.8, fmt: percent, get: () => djOut.level, set: (v) => { djOut.level = v; } });
+  param("[Master].headMix", { label: "Mix cuffie", min: 0, max: 1, def: 0, fmt: (v) => (v < 0.01 ? "cue" : v > 0.99 ? "main" : percent(v)), get: () => djOut.mix, set: (v) => { djOut.mix = v; } });
+  param("[Master].headGain", { label: "Volume cuffie", min: 0, max: 1, def: 0.8, fmt: percent, get: () => djOut.level, set: (v) => { djOut.level = v; } });
 }
 
 function deckControls(d: Deck) {
@@ -145,22 +145,22 @@ function deckControls(d: Deck) {
   btn(`${g}.sync_leader`, "Master", () => setMaster(i));
   btn(`${g}.keylock`, "Key lock", () => d.setKeylock(!d.keylock));
   btn(`${g}.quantize`, "Snap", () => { d.quantize = !d.quantize; refresh(); });
-  btn(`${g}.pfl`, "Headphones", () => { if (toggleCue(d)) toast("Headphones are not set up yet. Open the headphone setup under the crossfader."); });
+  btn(`${g}.pfl`, "Headphones", () => { if (toggleCue(d)) toast("Le cuffie non sono ancora configurate. Apri la configurazione sotto il crossfader."); });
   btn(`${g}.fx_toggle`, "Effect", () => { d.setFx({ on: !d.fxOn, amount: d.fxAmount || 0.5 }); refresh(); });
   for (let n = 1; n <= 8; n++) {
     btn(`${g}.hotcue_${n}_activate`, `Hot cue ${n}`, () => d.hotcue(n - 1));
-    btn(`${g}.hotcue_${n}_clear`, `Clear hot cue ${n}`, () => d.hotcue(n - 1, true));
+    btn(`${g}.hotcue_${n}_clear`, `Cancella hot cue ${n}`, () => d.hotcue(n - 1, true));
   }
-  for (const b of LOOPS) btn(`${g}.beatloop_${b}_toggle`, `${b} beat loop`, () => d.beatloop(loopOn(d, b) ? null : b));
-  btn(`${g}.beatjump_4_forward`, "Jump forward", () => d.beatjump(4));
-  btn(`${g}.beatjump_4_backward`, "Jump back", () => d.beatjump(-4));
+  for (const b of LOOPS) btn(`${g}.beatloop_${b}_toggle`, `Loop di ${b} tempi`, () => d.beatloop(loopOn(d, b) ? null : b));
+  btn(`${g}.beatjump_4_forward`, "Salta avanti", () => d.beatjump(4));
+  btn(`${g}.beatjump_4_backward`, "Salta indietro", () => d.beatjump(-4));
   own(`${g}.volume`, { label: "Fader", min: 0, max: 1, def: 1, get: () => d.level, set: (v) => d.setFader(v) });
   // While SYNC is on the master deck sets the tempo, and a resting hardware fader must not break the lock.
   own(`${g}.rate`, { label: "Tempo", min: -1, max: 1, def: 0, bipolar: true, flip: true, get: () => d.pitch, set: (v) => { if (d.syncLock) toggleSync(d); d.pitch = v; }, locked: () => d.syncLock });
   own(`${g}.pregain`, { label: "Gain", min: -12, max: 12, def: 0, bipolar: true, fmt: one, get: () => dj.trim[i], set: (v) => { dj.trim[i] = v; d.setTrim(v); } });
   for (const band of ["low", "mid", "high"] as const) own(eqId(i, band), { label: `EQ ${band}`, min: -26, max: 6, def: 0, bipolar: true, fmt: (v) => (v <= -25.5 ? "kill" : one(v)), get: () => dj.eq[i][band], set: (v) => { dj.eq[i][band] = v; d.setEq(dj.eq[i]); } });
-  own(filterId(i), { label: "Filter", min: -1, max: 1, def: 0, bipolar: true, fmt: (v) => (Math.abs(v) < 0.02 ? "off" : v < 0 ? "LP" : "HP"), get: () => dj.filter[i], set: (v) => { dj.filter[i] = v; d.setFilter(v); } });
-  own(fxId(i), { label: "Effect amount", min: 0, max: 1, def: 0, fmt: percent, get: () => d.fxAmount, set: (v) => { const was = d.fxOn; d.setFx({ amount: v, on: v > 0.01 }); if (was !== d.fxOn) refresh(); } });
+  own(filterId(i), { label: "Filtro", min: -1, max: 1, def: 0, bipolar: true, fmt: (v) => (Math.abs(v) < 0.02 ? "off" : v < 0 ? "LP" : "HP"), get: () => dj.filter[i], set: (v) => { dj.filter[i] = v; d.setFilter(v); } });
+  own(fxId(i), { label: "Intensità effetto", min: 0, max: 1, def: 0, fmt: percent, get: () => d.fxAmount, set: (v) => { const was = d.fxOn; d.setFx({ amount: v, on: v > 0.01 }); if (was !== d.fxOn) refresh(); } });
   for (const [side, label] of SIDES) btn(`${g}.orientation_${side}`, `Crossfader ${label}`, () => { if (dj.decks.length > 2) setSide(d, side); });
 }
 
@@ -295,8 +295,8 @@ function importFiles(files: File[], quiet = false) {
 }
 async function waitForPause() {
   while (anyDeckPlaying() || app.engine.playing || dj.rec?.recording) {
-    if (dj.busy !== "Import queued until playback stops") {
-      dj.busy = "Import queued until playback stops";
+    if (dj.busy !== "Importazione in attesa dell'arresto") {
+      dj.busy = "Importazione in attesa dell'arresto";
       app.render();
     }
     await new Promise(resolve => setTimeout(resolve, 150));
@@ -308,9 +308,9 @@ async function importBatch(files: File[], quiet: boolean): Promise<Map<string, D
   const audio = files.filter((f) => /^audio\//.test(f.type) || AUDIO_EXT.test(f.name));
   let n = 0, failed = 0;
   for (const f of audio) {
-    if(!f.size || f.size>128*1024*1024) { failed++; toast("Choose a nonempty audio file up to 128 MiB.", "error"); continue; }
+    if(!f.size || f.size>128*1024*1024) { failed++; toast("Scegli un file audio non vuoto di massimo 128 MiB.", "error"); continue; }
     await waitForPause();
-    dj.busy = `Analysing ${++n} of ${audio.length}: ${f.name}`;
+    dj.busy = `Analisi ${++n} di ${audio.length}: ${f.name}`;
     app.render();
     try {
       const path=pathKey(relPath(f));
@@ -329,7 +329,7 @@ async function importBatch(files: File[], quiet: boolean): Promise<Map<string, D
       if(same) continue;
       await waitForPause();
       const buf = await decodeFile(app.ctx, data, f.name);
-      if(buf.duration>1200 || buf.numberOfChannels>8 || buf.length>60e6) throw Error("Audio exceeds analysis limits");
+      if(buf.duration>1200 || buf.numberOfChannels>8 || buf.length>60e6) throw Error("L'audio supera i limiti di analisi");
       const id = uid("d");
       await waitForPause();
       const r = await analyze(buf, id);
@@ -350,12 +350,12 @@ async function importBatch(files: File[], quiet: boolean): Promise<Map<string, D
       byName.set(path, t);
     } catch (e) {
       failed++;
-      toast(`Could not read ${f.name}: ${e instanceof Error ? e.message : e}`, "error");
+      toast(`Impossibile leggere ${f.name}: ${e instanceof Error ? e.message : e}`, "error");
     }
   }
   dj.busy = "";
   app.render();
-  if (!quiet) toast(failed ? `Library updated. ${failed} file${failed > 1 ? "s" : ""} could not be read.` : "Library updated");
+  if (!quiet) toast(failed ? `Libreria aggiornata. File non leggibili: ${failed}.` : "Libreria aggiornata");
   return byName;
 }
 
@@ -379,7 +379,7 @@ async function importFolder(files?: File[]) {
   if (!files?.length) return;
   let scan;
   try { scan = await scanFiles(files); }
-  catch { toast("Cannot read this collection. Check file size and format.", "error"); return; }
+  catch { toast("Impossibile leggere la collezione. Controlla dimensione e formato.", "error"); return; }
   const byName = await importFiles(scan.audio, true);
   let lists = 0;
   for (const p of scan.playlists) {
@@ -401,34 +401,34 @@ async function importFolder(files?: File[]) {
     await library.put(t);
     cues++;
   }
-  toast(`Imported ${byName.size} tracks${lists ? `, ${lists} playlists` : ""}${cues ? `, Rekordbox data for ${cues}` : ""}`);
+  toast(`Tracce importate: ${byName.size}${lists ? `, ${lists} playlists` : ""}${cues ? `, Rekordbox data for ${cues}` : ""}`);
   app.render();
 }
 
 async function exportUsb() {
   const all = dj.tracks;
-  if (!all.length) return toast("The library is empty", "error");
+  if (!all.length) return toast("La libreria è vuota", "error");
   try {
     if (canPickFolder()) {
       const dir = await pickFolder("readwrite");
-      dj.busy = "Preparing files..."; app.render();
+      dj.busy = "Preparo i file..."; app.render();
       const { files, missing } = await usbFiles(all, dj.playlists, library.audio, dir.name);
-      await writeTo(dir, files, (d, n) => { dj.busy = `Writing ${d} of ${n} files to ${dir.name}`; app.render(); });
-      toast(`Wrote ${all.length - missing} tracks and ${dj.playlists.length + 1} playlists to ${dir.name}`);
+      await writeTo(dir, files, (d, n) => { dj.busy = `Scrittura file ${d} di ${n} in ${dir.name}`; app.render(); });
+      toast(`Scritte ${all.length - missing} tracce e ${dj.playlists.length + 1} playlist in ${dir.name}`);
     } else {
-      dj.busy = "Packing a zip..."; app.render();
+      dj.busy = "Creo lo zip..."; app.render();
       const { files } = await usbFiles(all, dj.playlists, library.audio, "USB");
       download("openprod-usb.zip", await zipOf(files), "application/zip");
-      toast("Unzip this onto the root of your USB drive");
+      toast("Estrai nella cartella principale della chiavetta USB");
     }
   } catch (e) {
-    if (!(e instanceof DOMException && e.name === "AbortError")) toast(`Export failed: ${e instanceof Error ? e.message : e}`, "error");
+    if (!(e instanceof DOMException && e.name === "AbortError")) toast(`Esportazione fallita: ${e instanceof Error ? e.message : e}`, "error");
   }
   dj.busy = ""; app.render();
 }
 
 function newPlaylist(ids: string[] = []) {
-  ask("Playlist name", `Playlist ${dj.playlists.length + 1}`, async (name) => {
+  ask("Nome della playlist", `Playlist ${dj.playlists.length + 1}`, async (name) => {
     const p: Playlist = { id: uid("p"), name, tracks: ids };
     dj.playlists.push(p);
     await library.putPlaylist(p);
@@ -440,13 +440,13 @@ function newPlaylist(ids: string[] = []) {
 async function addToPlaylist(p: Playlist, ids: string[]) {
   for (const id of ids) if (!p.tracks.includes(id)) p.tracks.push(id);
   await library.putPlaylist(p);
-  toast(`Added to ${p.name}`);
+  toast(`Aggiunta a ${p.name}`);
   app.render();
 }
 
 async function loadToDeck(t: DjTrack, i: number) {
   const blob = await library.audio(t.id);
-  if (!blob) return toast("The audio for this track is missing. Import it again.", "error");
+  if (!blob) return toast("Manca l'audio di questa traccia. Importalo di nuovo.", "error");
   const buf = await decodeFile(app.ctx, await blob.arrayBuffer(), t.file);
   if (!dj.waves.has(t.id)) {
     const cached=await library.audio("wave:"+t.id);
@@ -545,14 +545,14 @@ function syncTick() {
 // Starts the other deck on the next phrase of the playing one, then blends over the chosen bars with a bass swap.
 function startAutomix(targetBeat?: number) {
   if (dj.automix) return;
-  if (djOut.hardware) return toast("Auto mix needs OpenProd to do the mixing. Choose Mix on screen in the headphone setup.", "error");
+  if (djOut.hardware) return toast("Per l'auto mix deve mixare OpenProd. Scegli Mixa sullo schermo nella configurazione cuffie.", "error");
   const on = dj.decks.filter((d) => d.playing && d.track), from = on.find((d) => d.index === dj.master) ?? on[0];
   const loaded = dj.decks.filter((d) => d !== from && d.track);
-  if (!from || !loaded.length) return toast("Auto mix needs one deck playing and a track on another deck", "error");
+  if (!from || !loaded.length) return toast("L'auto mix richiede un deck in riproduzione e una traccia su un altro deck", "error");
   // It moves the crossfader, so the decks have to be on opposite sides of it.
   const across = loaded.filter((d) => d.side !== "center" && from.side !== "center" && d.side !== from.side);
   const to = across.find((d) => !d.playing) ?? across[0];
-  if (!to) return toast("Auto mix needs the two decks on opposite sides of the crossfader, A and B", "error");
+  if (!to) return toast("L'auto mix richiede i due deck ai lati opposti del crossfader, A e B", "error");
   if (to.playing) to.pause();
   to.seek(to.cuePoint);
   to.syncLock = true;
@@ -569,11 +569,11 @@ async function toggleRecord() {
   if (dj.rec?.recording) {
     const b = await dj.rec.stop();
     dj.rec = null;
-    if (b) { dj.lastMix = b; toast(`Recorded ${fmtTime(b.duration)}. Save it or add it to the library.`); }
+    if (b) { dj.lastMix = b; toast(`Registrati ${fmtTime(b.duration)}. Salva o aggiungi alla libreria.`); }
     app.render();
     return;
   }
-  if (djOut.hardware) return toast("The mix happens on your mixer. Record its output on an audio track.", "error");
+  if (djOut.hardware) return toast("Il mix avviene sul tuo mixer. Registra la sua uscita su una traccia audio.", "error");
   dj.rec = new Recorder(app.ctx, app.engine.master.out);
   await dj.rec.start();
   app.render();
@@ -685,7 +685,7 @@ function scratch(el: HTMLElement, d: Deck, at: (e: PointerEvent) => number, seco
 // Turntable-style platter: the marker turns at 33 1/3 rpm with the audio, the ring shows progress.
 const SEC_PER_REV = 60 / 33.333, TURN = Math.PI * 2;
 function jog(d: Deck): HTMLCanvasElement {
-  const c = h("canvas", { class: "jog", title: "Drag to scratch or nudge. Scroll to bend the tempo." }) as HTMLCanvasElement;
+  const c = h("canvas", { class: "jog", title: "Trascina per scratch o nudge. Usa la rotellina per piegare il tempo." }) as HTMLCanvasElement;
   let font = "";
   live(c, () => {
     const { g, w, hh } = fit(c), t = d.track, pos = d.posNow();
@@ -762,47 +762,47 @@ function deckView(d: Deck): HTMLElement {
 
   const side = h("div", { class: "deck-side" },
     h("div", { class: "dsec" }, h("div", { class: "glabel row" }, "Hot cues", h("span", { class: "grow" }),
-        button("Delete", () => { dj.delMode[i] = !dj.delMode[i]; refresh(); }, { class: `xs ghost cue-del ${dj.delMode[i] ? "on warn" : ""}`, title: "Tap a hot cue to delete it. Shift-click also deletes" })),
+        button("Elimina", () => { dj.delMode[i] = !dj.delMode[i]; refresh(); }, { class: `xs ghost cue-del ${dj.delMode[i] ? "on warn" : ""}`, title: "Tocca un hot cue per eliminarlo. Funziona anche Maiusc+clic" })),
       h("div", { class: `hotcues ${dj.delMode[i] ? "deleting" : ""}` }, ...Array.from({ length: 8 }, (_, n) => {
         const cue = t?.cues.find((c) => c.n === n);
         return button(h("span", null, h("b", null, String(n + 1)), cue ? h("small", null, (cue.end ? "Loop " : "") + fmtTime(cue.sec)) : null), (e) => {
           d.hotcue(n, e.shiftKey || dj.delMode[i]);
           if (dj.delMode[i] && !t?.cues.some((c) => c.n >= 0)) dj.delMode[i] = false;
         }, { class: `cuepad ${cue ? "set" : ""}`, id: `${g}.hotcue_${n + 1}_activate`, learnOnly: true,
-          title: cue ? (dj.delMode[i] ? "Delete this cue" : `Jump to ${fmtTime(cue.sec)}. Shift-click deletes`) : d.loop ? "Save this loop" : "Set a hot cue here" });
+          title: cue ? (dj.delMode[i] ? "Elimina questo cue" : `Vai a ${fmtTime(cue.sec)}. Maiusc+clic elimina`) : d.loop ? "Salva questo loop" : "Imposta qui un hot cue" });
       }).map((b, n) => { if (t?.cues.some((c) => c.n === n)) b.style.setProperty("--cue", cueColor(n)); return b; }))),
     h("div", { class: "dsec" }, h("div", { class: "glabel" }, "Loop"),
-      h("div", { class: "loops" }, ...LOOPS.map((b) => button(String(b), () => d.beatloop(loopOn(d, b) ? null : b), { class: `xs ${loopOn(d, b) ? "on" : ""}`, id: `${g}.beatloop_${b}_toggle`, learnOnly: true, title: `${b} beat loop` }))),
+      h("div", { class: "loops" }, ...LOOPS.map((b) => button(String(b), () => d.beatloop(loopOn(d, b) ? null : b), { class: `xs ${loopOn(d, b) ? "on" : ""}`, id: `${g}.beatloop_${b}_toggle`, learnOnly: true, title: `Loop di ${b} tempi` }))),
       h("div", { class: "loops" },
-        button(h("span", null, icon("undo")), () => d.beatjump(-4), { class: "xs", id: `${g}.beatjump_4_backward`, learnOnly: true, title: "Jump back 4 beats" }),
-        button(h("span", null, icon("redo")), () => d.beatjump(4), { class: "xs", id: `${g}.beatjump_4_forward`, learnOnly: true, title: "Jump forward 4 beats" }),
-        button("-", () => {}, { class: "xs", title: "Nudge slower", hold: (dn) => d.bend(dn ? -0.04 : 0) }),
-        button("+", () => {}, { class: "xs", title: "Nudge faster", hold: (dn) => d.bend(dn ? 0.04 : 0) }))),
+        button(h("span", null, icon("undo")), () => d.beatjump(-4), { class: "xs", id: `${g}.beatjump_4_backward`, learnOnly: true, title: "Indietro di 4 tempi" }),
+        button(h("span", null, icon("redo")), () => d.beatjump(4), { class: "xs", id: `${g}.beatjump_4_forward`, learnOnly: true, title: "Avanti di 4 tempi" }),
+        button("-", () => {}, { class: "xs", title: "Rallenta leggermente", hold: (dn) => d.bend(dn ? -0.04 : 0) }),
+        button("+", () => {}, { class: "xs", title: "Accelera leggermente", hold: (dn) => d.bend(dn ? 0.04 : 0) }))),
     h("div", { class: "dsec row" },
-      button("KEY", () => d.setKeylock(!d.keylock), { class: `xs ${d.keylock ? "on" : ""}`, id: `${g}.keylock`, learnOnly: true, title: "Key lock: keep the musical key when the tempo changes" }),
-      button("Q", () => { d.quantize = !d.quantize; refresh(); }, { class: `xs ${d.quantize ? "on" : ""}`, id: `${g}.quantize`, learnOnly: true, title: "Snap cues and loops to the beat grid" }),
+      button("KEY", () => d.setKeylock(!d.keylock), { class: `xs ${d.keylock ? "on" : ""}`, id: `${g}.keylock`, learnOnly: true, title: "Key lock: mantiene la tonalità quando cambia il tempo" }),
+      button("Q", () => { d.quantize = !d.quantize; refresh(); }, { class: `xs ${d.quantize ? "on" : ""}`, id: `${g}.quantize`, learnOnly: true, title: "Aggancia cue e loop alla griglia" }),
       button("Studio", () => {
         if (!t) return;
         app.engine.setTempo(Math.round(d.bpm * 100) / 100);
         const toNext = (1 - d.phase()) * (60 / d.bpm);
         if (!app.engine.playing) app.engine.play(0, app.ctx.currentTime + toNext);
         app.render();
-      }, { class: "xs ghost", title: "Set the studio tempo from this deck and start the studio on its next beat" })));
+      }, { class: "xs ghost", title: "Usa il tempo di questo deck per lo studio e avvialo al prossimo battito" })));
 
   const center = h("div", { class: "deck-center" },
     jog(d),
     h("div", { class: "deck-buttons" },
       button("CUE", () => {}, { class: "big-btn cue", id: `${g}.cue_default`, learnOnly: true, hold: (down) => (down ? d.cueDown() : d.cueUp()) }),
       button(needle(d.playing), () => playDeck(d), { class: `big-btn play ${d.playing ? "on" : ""}`, id: `${g}.play`, learnOnly: true, title: "Play / pause" }),
-      button("SYNC", () => toggleSync(d), { class: `big-btn sync ${d.syncLock ? "on" : ""}`, id: `${g}.sync_enabled`, learnOnly: true, title: "Sync lock: follow the master deck's tempo and stay on its beat. Off: tap again" })),
+      button("SYNC", () => toggleSync(d), { class: `big-btn sync ${d.syncLock ? "on" : ""}`, id: `${g}.sync_enabled`, learnOnly: true, title: "Sync: segue tempo e battito del deck master. Tocca di nuovo per disattivare" })),
     h("div", { class: "deck-buttons sm" },
-      button("MASTER", () => setMaster(i), { class: `xs ${dj.master === i ? "on" : ""}`, id: `${g}.sync_leader`, learnOnly: true, title: "Make this the deck that synced decks follow" }),
-      button("Beat sync", () => syncDeck(d), { class: "xs", id: `${g}.beatsync`, learnOnly: true, title: "Match tempo and beat once, without locking" })));
+      button("MASTER", () => setMaster(i), { class: `xs ${dj.master === i ? "on" : ""}`, id: `${g}.sync_leader`, learnOnly: true, title: "Rendi questo il deck seguito dai deck sincronizzati" }),
+      button("Beat sync", () => syncDeck(d), { class: "xs", id: `${g}.beatsync`, learnOnly: true, title: "Allinea tempo e battito una volta, senza bloccare" })));
 
   return h("div", { class: `deck deck-${DECKS[i].toLowerCase()} ${i % 2 ? "flip" : ""} ${d.playing ? "playing" : ""}`, style: deckStyle(i) },
     h("div", { class: "deck-head" },
       h("div", { class: "deck-letter" }, DECKS[i]),
-      h("div", { class: "deck-title" }, h("strong", null, t ? t.title : "Empty deck"), h("span", { class: "muted" }, t ? t.artist || "Unknown artist" : "Load a track from the library below")),
+      h("div", { class: "deck-title" }, h("strong", null, t ? t.title : "Deck vuoto"), h("span", { class: "muted" }, t ? t.artist || "Artista sconosciuto" : "Carica una traccia dalla libreria qui sotto")),
       h("div", { class: "deck-bpm" }, bpm, h("span", { class: "dim xs" }, "BPM"),
         h("span", { class: `key ${lead?.track && t && compatible(lead.track.key, t.key) ? "match" : ""}` }, t ? `${t.key} ${t.keyName}` : ""))),
     h("div", { class: "deck-time" }, elapsed, remain),
@@ -818,8 +818,8 @@ function fxUnit(d: Deck): HTMLElement {
     h("span", { class: "glabel" }, "FX"),
     h("div", { class: "fx-types" }, ...DECK_FX.map(([v, label]) => button(label, () => { d.setFx({ type: v, on: true, amount: d.fxAmount || 0.5 }); refresh(); }, { class: `xs ${d.fx === v && d.fxOn ? "on" : d.fx === v ? "sel" : ""}` }))),
     h("div", { class: "fx-beats" }, ...[[0.25, "1/4"], [0.5, "1/2"], [1, "1"], [2, "2"], [4, "4"]].map(([b, l]) => button(String(l), () => { d.setFx({ beats: Number(b) }); refresh(); }, { class: `xs ${d.fxBeats === b ? "on" : ""}`, title: `${l} beat` }))),
-    dial(fxId(i), "Amount"),
-    button(d.fxOn ? "ON" : "OFF", () => { d.setFx({ on: !d.fxOn, amount: d.fxAmount || 0.5 }); refresh(); }, { class: `xs ${d.fxOn ? "on" : ""}`, id: `[Channel${i + 1}].fx_toggle`, learnOnly: true, title: "Effect on or off" }),
+    dial(fxId(i), "Intensità"),
+    button(d.fxOn ? "ON" : "OFF", () => { d.setFx({ on: !d.fxOn, amount: d.fxAmount || 0.5 }); refresh(); }, { class: `xs ${d.fxOn ? "on" : ""}`, id: `[Channel${i + 1}].fx_toggle`, learnOnly: true, title: "Attiva o disattiva effetto" }),
     knob({ label: "Filter Q", size: "s", value: dj.filterQ[i], min: 0.5, max: 12, def: 1.2, fmt: (v) => v.toFixed(1), onInput: (v) => { dj.filterQ[i] = v; d.setFilterQ(v); } }));
 }
 
@@ -827,18 +827,18 @@ function channel(d: Deck): HTMLElement {
   const i = d.index, g = `[Channel${i + 1}]`;
   return h("div", { class: "djch", style: deckStyle(i) },
     h("div", { class: "deck-letter sm" }, DECKS[i]),
-    dial(`${g}.pregain`, "Gain"), dial(eqId(i, "high"), "High"), dial(eqId(i, "mid"), "Mid"), dial(eqId(i, "low"), "Low"), dial(filterId(i), "Filter"),
-    button(icon("headphones"), () => { if (djOut.hardware) toast("Use the CUE buttons on your mixer to hear a deck in the headphones."); else if (toggleCue(d)) djOut.open(); },
-      { class: `xs ${d.cue ? "on" : ""}`, id: `${g}.pfl`, learnOnly: true, title: "Send to headphones" }),
+    dial(`${g}.pregain`, "Gain"), dial(eqId(i, "high"), "High"), dial(eqId(i, "mid"), "Mid"), dial(eqId(i, "low"), "Low"), dial(filterId(i), "Filtro"),
+    button(icon("headphones"), () => { if (djOut.hardware) toast("Usa i pulsanti CUE del mixer per sentire un deck in cuffia."); else if (toggleCue(d)) djOut.open(); },
+      { class: `xs ${d.cue ? "on" : ""}`, id: `${g}.pfl`, learnOnly: true, title: "Invia alle cuffie" }),
     h("div", { class: "fader-row" }, slide(`${g}.volume`), meter(() => [peakDb(d.meter)])),
-    dj.decks.length > 2 ? h("div", { class: "xf-side", role: "group", "aria-label": `Crossfader side of deck ${DECKS[i]}` }, ...SIDES.map(([side, label]) =>
+    dj.decks.length > 2 ? h("div", { class: "xf-side", role: "group", "aria-label": `Lato crossfader del deck ${DECKS[i]}` }, ...SIDES.map(([side, label]) =>
       button(label, () => setSide(d, side), { class: `xs ${d.side === side ? "on" : ""}`, id: `${g}.orientation_${side}`, learnOnly: true,
-        title: side === "center" ? "Not on the crossfader" : `On side ${label} of the crossfader` }))) : null,
+        title: side === "center" ? "Non assegnato al crossfader" : `Sul lato ${label} del crossfader` }))) : null,
   );
 }
 
 export function djView(): HTMLElement {
-  if (!dj.ready) { setup(); return h("div", { class: "empty" }, "Starting decks..."); }
+  if (!dj.ready) { setup(); return h("div", { class: "empty" }, "Avvio dei deck..."); }
   drawnPlaying = playingNow();
   lights();
   const view = h("div", { class: "view-dj" },
@@ -853,18 +853,18 @@ function decksView(): HTMLElement {
   const four = dj.decks.length > 2, left = dj.decks.filter((d) => d.index % 2 === 0), right = dj.decks.filter((d) => d.index % 2), master = app.engine.master;
   const mixer = h("div", { class: `djmixer ${djOut.hardware ? "outside" : ""}` },
     h("div", { class: "djchs" }, ...left.map(channel).reverse(),
-      h("div", { class: "djmaster" }, h("span", { class: "dim xs" }, "Main"), meter(() => [peakDb(master.meterL), peakDb(master.meterR)])),
+      h("div", { class: "djmaster" }, h("span", { class: "dim xs" }, "Principale"), meter(() => [peakDb(master.meterL), peakDb(master.meterR)])),
       ...right.map(channel)),
     h("div", { class: "xf" }, h("span", { style: `color:${deckColor(0)}` }, "A"), slide("[Master].crossfader", false), h("span", { style: `color:${deckColor(1)}` }, "B")),
     h("div", { class: "row center" },
-      select(dj.curve, [["smooth", "Blend curve"], ["cut", "Scratch curve"]], (v) => { dj.curve = v; applyXfader(); }, "xs"),
-      button(h("span", null, icon("headphones"), djOut.label), () => djOut.open(), { class: `xs phones-setup ${djOut.on && djOut.ready ? "on" : ""}`, title: "Choose where the headphones and the decks come out" })),
-    djOut.on ? h("div", { class: "row center phones" }, dial("[Master].headMix", "Mix"), dial("[Master].headGain", "Phones")) : null,
+      select(dj.curve, [["smooth", "Curva morbida"], ["cut", "Curva scratch"]], (v) => { dj.curve = v; applyXfader(); }, "xs"),
+      button(h("span", null, icon("headphones"), djOut.label), () => djOut.open(), { class: `xs phones-setup ${djOut.on && djOut.ready ? "on" : ""}`, title: "Scegli le uscite di cuffie e deck" })),
+    djOut.on ? h("div", { class: "row center phones" }, dial("[Master].headMix", "Mix"), dial("[Master].headGain", "Cuffie")) : null,
     h("div", { class: "row center automix" },
-      button("Auto sync", () => { dj.autoSync = !dj.autoSync; localStorage.setItem("openprod-autosync", dj.autoSync ? "1" : "0"); refresh(); }, { class: `xs ${dj.autoSync ? "on" : ""}`, title: "A deck that starts while another plays locks to it on the beat" }),
+      button("Auto sync", () => { dj.autoSync = !dj.autoSync; localStorage.setItem("openprod-autosync", dj.autoSync ? "1" : "0"); refresh(); }, { class: `xs ${dj.autoSync ? "on" : ""}`, title: "Un deck avviato mentre un altro suona si sincronizza sul battito" }),
       dj.automix
-        ? button(dj.automix.phase === "wait" ? "Waiting for the phrase..." : "Stop auto mix", stopAutomix, { class: "xs on warn", title: "Cancel the transition" })
-        : button("Auto mix", () => startAutomix(), { class: "xs", title: "Start the other deck on the next phrase and blend into it with a bass swap" }),
+        ? button(dj.automix.phase === "wait" ? "Attendo la frase..." : "Ferma auto mix", stopAutomix, { class: "xs on warn", title: "Annulla la transizione" })
+        : button("Auto mix", () => startAutomix(), { class: "xs", title: "Avvia l'altro deck alla prossima frase e sfuma scambiando i bassi" }),
       select(String(dj.automixBars), [["8", "8 bars"], ["16", "16 bars"], ["32", "32 bars"]], (v) => { dj.automixBars = Number(v); }, "xs")),
     recordRow());
   return (deckRow = h("div", { class: `decks ${four ? "four" : ""}`, onpointerdown: hold }, h("div", { class: "deck-col" }, ...left.map(deckView)), mixer, h("div", { class: "deck-col" }, ...right.map(deckView))));
@@ -876,9 +876,9 @@ function recordRow() {
   const saved = !!dj.lastMix && !on;
   return h("div", { class: "row center recrow" },
     select(String(dj.decks.length), [["2", "2 decks"], ["4", "4 decks"]], (v) => { useDecks(v === "4" ? 4 : 2); app.render(); }, "xs deck-count"),
-    button(h("span", null, icon("rec"), on ? time : "Record mix"), toggleRecord, { class: `xs rec ${on ? "on" : ""}`, title: "Record everything you hear to a file" }),
-    saved ? button("Save", saveMix, { class: "xs", title: "Download the recording in the export format (set in Master or the file menu)" }) : null,
-    saved ? button("To library", async () => { const t = await addBufferToLibrary(dj.lastMix!, `Mix ${new Date().toLocaleString()}`); if (t) toast("Mix added to the library"); }, { class: "xs ghost" }) : null);
+    button(h("span", null, icon("rec"), on ? time : "Registra mix"), toggleRecord, { class: `xs rec ${on ? "on" : ""}`, title: "Registra in un file tutto ciò che senti" }),
+    saved ? button("Salva", saveMix, { class: "xs", title: "Scarica la registrazione nel formato di esportazione (scelto in Master o nel menu file)" }) : null,
+    saved ? button("In libreria", async () => { const t = await addBufferToLibrary(dj.lastMix!, `Mix ${new Date().toLocaleString()}`); if (t) toast("Mix aggiunto alla libreria"); }, { class: "xs ghost" }) : null);
 }
 
 // Scrolling waveform with the beat grid, one per deck, stacked like most DJ software.
@@ -903,7 +903,7 @@ async function firePad(id: string) {
 function samplerPads(): HTMLElement {
   return h("div", { class: "dj-pads" },
     h("div", { class: "toolbar" }, h("strong", null, "Sampler"),
-      button("Q", () => { dj.padQ = !dj.padQ; app.render(); }, { class: `xs ${dj.padQ ? "on" : ""}`, title: "Start pads on the next beat of the playing deck" })),
+      button("Q", () => { dj.padQ = !dj.padQ; app.render(); }, { class: `xs ${dj.padQ ? "on" : ""}`, title: "Avvia i pad al prossimo battito del deck in riproduzione" })),
     h("div", { class: "padgrid" }, ...dj.pads.map((id, n) => button(h("span", null, h("b", null, String(n + 1)), id.replace(/-/g, " ")), () => firePad(id), { class: `djpad p${n % 4}`, id: `[Sampler${n + 1}].start_play`, learnOnly: true, title: "Play" }))));
 }
 
@@ -921,26 +921,26 @@ function libraryView(): HTMLElement {
   // Playlists keep their own order until a column is clicked.
   if (!pl || dj.sort.key !== "added") list = [...list].sort((a, b) => { const x = a[key] ?? "", y = b[key] ?? ""; return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y))) * dir; });
   const th = (label: string, k?: typeof key) => h("th", { class: k ? "sortable" : "", onclick: k ? () => { dj.sort = { key: k, dir: dj.sort.key === k ? -dj.sort.dir : 1 }; app.render(); } : undefined }, label, k && dj.sort.key === k ? (dj.sort.dir > 0 ? " ^" : " v") : "");
-  const addMenu = (t: DjTrack) => select("", [["", "+ List"], ...dj.playlists.map((p) => [p.id, p.name] as [string, string]), ["__new", "New playlist..."]], async (v) => {
+  const addMenu = (t: DjTrack) => select("", [["", "+ Lista"], ...dj.playlists.map((p) => [p.id, p.name] as [string, string]), ["__new", "Nuova playlist..."]], async (v) => {
     if (v === "__new") newPlaylist([t.id]);
     else { const p = dj.playlists.find((x) => x.id === v); if (p) await addToPlaylist(p, [t.id]); }
   }, "xs addlist");
   const rows = list.map((t) => {
     const tr = h("tr", { class: fits(t) ? "inkey" : "", draggable: "true", ondblclick: () => loadToDeck(t, (dj.decks.find((d) => !d.playing) ?? dj.decks[0]).index) },
-      h("td", { class: "ab" }, ...dj.decks.map((_, i) => { const b = button(DECKS[i], () => loadToDeck(t, i), { class: "xs deck-btn", title: `Load to deck ${DECKS[i]}` }); b.style.setProperty("--deck", deckColor(i)); return b; })),
-      h("td", null, button(t.title, () => trackDetails(t), { class:"ghost xs", title:"Track details" })), h("td", { class: "muted" }, t.artist), h("td", { class: "num" }, t.bpm.toFixed(2)),
+      h("td", { class: "ab" }, ...dj.decks.map((_, i) => { const b = button(DECKS[i], () => loadToDeck(t, i), { class: "xs deck-btn", title: `Carica nel deck ${DECKS[i]}` }); b.style.setProperty("--deck", deckColor(i)); return b; })),
+      h("td", null, button(t.title, () => trackDetails(t), { class:"ghost xs", title:"Dettagli traccia" })), h("td", { class: "muted" }, t.artist), h("td", { class: "num" }, t.bpm.toFixed(2)),
       h("td", { class: "num key-cell" }, `${t.key} ${t.keyName}`), h("td", { class: "num muted" }, fmtTime(t.duration)),
       h("td", { class: "num muted", title: t.peak !== undefined ? `True peak ${t.peak} dBTP` : "" }, t.lufs !== undefined && isFinite(t.lufs) ? t.lufs.toFixed(1) : ""),
       h("td", { class: "muted xs" }, (t.format ?? t.file.split(".").pop() ?? "").toUpperCase()),
       h("td", { class: "num muted" }, String(t.cues.length)),
       h("td", { class: "row-acts" }, addMenu(t),
-        pl ? button(icon("x"), async () => { pl.tracks = pl.tracks.filter((id) => id !== t.id); await library.putPlaylist(pl); app.render(); }, { class: "xs ghost", title: `Remove from ${pl.name}` })
+        pl ? button(icon("x"), async () => { pl.tracks = pl.tracks.filter((id) => id !== t.id); await library.putPlaylist(pl); app.render(); }, { class: "xs ghost", title: `Rimuovi da ${pl.name}` })
           : button(icon("x"), async () => {
-            if (!confirm(`Remove ${t.title} from the library?`)) return;
+            if (!confirm(`Rimuovere ${t.title} dalla libreria?`)) return;
             await library.remove(t.id); dj.tracks = dj.tracks.filter((x) => x !== t);
             for (const p of dj.playlists) if (p.tracks.includes(t.id)) { p.tracks = p.tracks.filter((id) => id !== t.id); await library.putPlaylist(p); }
             app.render();
-          }, { class: "xs ghost", title: "Remove from library" })));
+          }, { class: "xs ghost", title: "Rimuovi dalla libreria" })));
     tr.addEventListener("dragstart", (e) => e.dataTransfer?.setData("text/openprod-track", t.id));
     return tr;
   });
@@ -950,55 +950,55 @@ function libraryView(): HTMLElement {
     b.addEventListener("dragover", (e) => { if (e.dataTransfer?.types.includes("text/openprod-track")) { e.preventDefault(); b.classList.add("drop"); } });
     b.addEventListener("dragleave", () => b.classList.remove("drop"));
     b.addEventListener("drop", (e) => { e.preventDefault(); e.stopPropagation(); b.classList.remove("drop"); const id = e.dataTransfer?.getData("text/openprod-track"); if (id) addToPlaylist(p, [id]); });
-    b.addEventListener("dblclick", () => ask("Rename playlist", p.name, async (n) => { p.name = n; await library.putPlaylist(p); app.render(); }));
+    b.addEventListener("dblclick", () => ask("Rinomina playlist", p.name, async (n) => { p.name = n; await library.putPlaylist(p); app.render(); }));
     return b;
   };
-  const search = h("input", { class: "br-search", type: "search", placeholder: "Search tracks", value: dj.libQuery, oninput: (e: Event) => {
+  const search = h("input", { class: "br-search", type: "search", placeholder: "Cerca tracce", value: dj.libQuery, oninput: (e: Event) => {
     dj.libQuery = (e.target as HTMLInputElement).value;
     requestAnimationFrame(() => { app.render(); const s = document.querySelector<HTMLInputElement>(".lib .br-search"); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } });
   } });
   const listName = pl ? pl.name : "library";
   const zone = h("div", { class: "lib" },
     h("nav", { class: "lib-side" },
-      h("div", { class: "glabel" }, "Collection"),
-      folder("all", "All tracks", dj.tracks.length),
-      folder("key", "Fits the playing deck", lead ? dj.tracks.filter(fits).length : 0),
-      folder("recent", "Recently added", Math.min(25, dj.tracks.length)),
-      h("div", { class: "glabel row" }, "Playlists", h("span", { class: "grow" }), button(icon("plus"), () => newPlaylist(), { class: "xs ghost", title: "New playlist. Drag tracks onto a playlist to add them" })),
+      h("div", { class: "glabel" }, "Collezione"),
+      folder("all", "Tutte le tracce", dj.tracks.length),
+      folder("key", "Adatte al deck in riproduzione", lead ? dj.tracks.filter(fits).length : 0),
+      folder("recent", "Aggiunte di recente", Math.min(25, dj.tracks.length)),
+      h("div", { class: "glabel row" }, "Playlist", h("span", { class: "grow" }), button(icon("plus"), () => newPlaylist(), { class: "xs ghost", title: "Nuova playlist. Trascina le tracce su una playlist per aggiungerle" })),
       ...dj.playlists.map(plItem),
-      pl ? button("Delete this playlist", async () => { if (!confirm(`Delete the playlist ${pl.name}? The tracks stay in the library.`)) return; await library.removePlaylist(pl.id); dj.playlists = dj.playlists.filter((x) => x !== pl); dj.libFilter = "all"; app.render(); }, { class: "xs ghost" }) : null,
-      h("div", { class: "glabel" }, "USB and folders"),
-      button("Export to USB...", exportUsb, { class: "xs", title: "Copies the music, playlists, Rekordbox XML, Traktor NML and Serato crates to a drive or folder" }),
-      button("Import USB or folder...", () => importFolder(), { class: "xs ghost", title: "Audio files plus any M3U playlists, Serato crates and Rekordbox XML on it" }),
-      h("div", { class: "glabel" }, `Export ${listName}`),
-      button("Rekordbox XML", () => download("openprod-rekordbox.xml", toRekordboxXml(list, dj.folder, pl?.name ?? "OpenProd"), "application/xml"), { class: "xs ghost", title: "BPM, grid, key, hot cues and loops" }),
+      pl ? button("Elimina questa playlist", async () => { if (!confirm(`Eliminare la playlist ${pl.name}? Le tracce restano nella libreria.`)) return; await library.removePlaylist(pl.id); dj.playlists = dj.playlists.filter((x) => x !== pl); dj.libFilter = "all"; app.render(); }, { class: "xs ghost" }) : null,
+      h("div", { class: "glabel" }, "USB e cartelle"),
+      button("Esporta su USB...", exportUsb, { class: "xs", title: "Copia musica, playlist, XML Rekordbox, NML Traktor e crate Serato su un'unità o cartella" }),
+      button("Importa USB o cartella...", () => importFolder(), { class: "xs ghost", title: "File audio ed eventuali playlist M3U, crate Serato e XML Rekordbox" }),
+      h("div", { class: "glabel" }, `Esporta ${listName}`),
+      button("Rekordbox XML", () => download("openprod-rekordbox.xml", toRekordboxXml(list, dj.folder, pl?.name ?? "OpenProd"), "application/xml"), { class: "xs ghost", title: "BPM, griglia, tonalità, hot cue e loop" }),
       button("Traktor NML", () => download("openprod-collection.nml", toTraktorNml(list, dj.folder), "application/xml"), { class: "xs ghost" }),
-      button("M3U playlist", () => download(`${pl?.name ?? "openprod"}.m3u8`, toM3u(list, dj.folder), "audio/x-mpegurl"), { class: "xs ghost", title: "Serato, Engine DJ, VirtualDJ, Mixxx and others" }),
-      button("Import Rekordbox XML", async () => {
+      button("Playlist M3U", () => download(`${pl?.name ?? "openprod"}.m3u8`, toM3u(list, dj.folder), "audio/x-mpegurl"), { class: "xs ghost", title: "Serato, Engine DJ, VirtualDJ, Mixxx e altri" }),
+      button("Importa XML Rekordbox", async () => {
         const [f] = await pickFile(".xml");
         if (!f) return;
         let rows;
         try {
           if(f.size>4194304) throw Error();
           rows = fromRekordboxXml(await f.text());
-        } catch { toast("Choose a valid rekordbox collection up to 4 MiB.", "error");return; }
+        } catch { toast("Scegli una collezione rekordbox valida di massimo 4 MiB.", "error");return; }
         let n = 0;
         for (const [t,r] of matchCollection(dj.tracks,rows)) {
           applyImport(t,r);
           await library.put(t);
           n++;
         }
-        toast(`Updated ${n} of ${rows.length} tracks (unique matches)`);
+        toast(`Aggiornate ${n} tracce su ${rows.length} (corrispondenze univoche)`);
         app.render();
       }, { class: "xs ghost" }),
-      h("label", { class: "xs muted", title: "Where these files live on your computer, for the XML and NML exports. USB exports fill this in themselves." }, "Music folder",
+      h("label", { class: "xs muted", title: "Dove si trovano i file sul computer, per le esportazioni XML e NML. L'esportazione USB lo compila da sola." }, "Cartella musica",
         h("input", { class: "path-in", value: dj.folder, onchange: (e: Event) => { dj.folder = (e.target as HTMLInputElement).value; localStorage.setItem("openprod-music-folder", dj.folder); } }))),
     h("div", { class: "lib-main" },
       h("div", { class: "toolbar" }, search,
-        button(h("span", null, icon("plus"), "Import audio"), async () => importFiles(await pickFile("audio/*,.aif,.aiff,.flac,.m4a,.opus", true)), { class: "xs" }),
-        h("span", { class: "muted xs" }, dj.busy || `${list.length} of ${dj.tracks.length} tracks. MP3, WAV, AIFF, FLAC, AAC, OGG, Opus. Drop files or folders here.`)),
-      h("div", { class: "lib-list" }, dj.tracks.length ? h("table", { class: "libtable" }, h("thead", null, h("tr", null, th(""), th("Title", "title"), th("Artist", "artist"), th("BPM", "bpm"), th("Key", "key"), th("Time", "duration"), th("LUFS", "lufs"), th("Type", "format"), th("Cues"), th(""))), h("tbody", null, ...rows))
-        : h("div", { class: "empty" }, "No tracks yet. Import audio files, a folder or a USB drive, or drop them here. Files stay in this browser."))));
+        button(h("span", null, icon("plus"), "Importa audio"), async () => importFiles(await pickFile("audio/*,.aif,.aiff,.flac,.m4a,.opus", true)), { class: "xs" }),
+        h("span", { class: "muted xs" }, dj.busy || `Tracce: ${list.length} di ${dj.tracks.length}. MP3, WAV, AIFF, FLAC, AAC, OGG, Opus. Trascina qui file o cartelle.`)),
+      h("div", { class: "lib-list" }, dj.tracks.length ? h("table", { class: "libtable" }, h("thead", null, h("tr", null, th(""), th("Titolo", "title"), th("Artista", "artist"), th("BPM", "bpm"), th("Tonalità", "key"), th("Durata", "duration"), th("LUFS", "lufs"), th("Tipo", "format"), th("Cues"), th(""))), h("tbody", null, ...rows))
+        : h("div", { class: "empty" }, "Ancora nessuna traccia. Importa file audio, una cartella o un'unità USB, oppure trascinali qui. I file restano in questo browser."))));
   zone.addEventListener("dragover", (e) => { if (e.dataTransfer?.types.includes("Files")) { e.preventDefault(); zone.classList.add("drop"); } });
   zone.addEventListener("dragleave", () => zone.classList.remove("drop"));
   zone.addEventListener("drop", async (e) => {
@@ -1089,7 +1089,7 @@ function paintZoom(c: HTMLCanvasElement, wf: Wave | undefined, d: Deck, t: DjTra
   if (!w || !hh) return;
   if (!wf || !t) {
     g.fillStyle = tc("dim"); g.font = `11px ${font}`; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(`Deck ${DECKS[d.index]} is empty`, w / 2, hh / 2);
+    g.fillText(`Deck ${DECKS[d.index]} vuoto`, w / 2, hh / 2);
     return;
   }
   const px = 1.5, pos = d.posNow(), center = pos * 100; // 100 columns per second
@@ -1146,7 +1146,7 @@ export const djApi = {
     return dj.tracks.find((t) => t.id === q || t.title.toLowerCase() === l || `${t.artist} - ${t.title}`.toLowerCase() === l)
       ?? dj.tracks.find((t) => t.title.toLowerCase().startsWith(l));
   },
-  async load(deck: number, q: string) { await setup(); const t = djApi.find(q); if (!t) throw new Error(`No track "${q}" in the library`); if (deck >= dj.decks.length) useDecks(4); await loadToDeck(t, deck); return t.id; },
+  async load(deck: number, q: string) { await setup(); const t = djApi.find(q); if (!t) throw new Error(`Nessuna traccia "${q}" nella libreria`); if (deck >= dj.decks.length) useDecks(4); await loadToDeck(t, deck); return t.id; },
   play(deck: number) { const d = dj.decks[deck]; if (!d.playing) playDeck(d); },
   pause(deck: number) { dj.decks[deck].pause(); },
   seekBeat(deck: number, beat: number) { const d = dj.decks[deck]; if (d.track) d.seek(d.track.firstBeat + beat * d.beatLen); },
@@ -1168,20 +1168,20 @@ export const djApi = {
 
 function trackDetails(t:DjTrack) {
   const m=t.media, tags=m?.tags??{}, a=t.analysis;
-  const row=(label:string,value?:string|number)=>[h("dt",null,label),h("dd",null,value??"Unknown")];
+  const row=(label:string,value?:string|number)=>[h("dt",null,label),h("dd",null,value??"Sconosciuto")];
   const format=m?.compressed && t.size && t.duration
-    ? Math.round(t.size*8/t.duration/1000)+" kb/s file average · "+(m.vbr?"VBR":"rate mode unknown")
-    : m?.bits ? m.bits+" bit" : "Depth unknown";
+    ? Math.round(t.size*8/t.duration/1000)+" kb/s medi del file · "+(m.vbr?"VBR":"modalità sconosciuta")
+    : m?.bits ? m.bits+" bit" : "Profondità sconosciuta";
   const note=h("p",{role:"status"});
-  const bpm=h("input",{type:"number",min:20,max:400,step:"any",value:t.bpm,"aria-label":"Grid BPM"});
-  const start=h("input",{type:"number",min:0,max:t.duration,step:"any",value:t.firstBeat,"aria-label":"First beat"});
-  const key=h("input",{value:t.key,maxLength:6,"aria-label":"Camelot key"});
+  const bpm=h("input",{type:"number",min:20,max:400,step:"any",value:t.bpm,"aria-label":"BPM griglia"});
+  const start=h("input",{type:"number",min:0,max:t.duration,step:"any",value:t.firstBeat,"aria-label":"Primo battito"});
+  const key=h("input",{value:t.key,maxLength:6,"aria-label":"Tonalità Camelot"});
   const busy=()=>anyDeckPlaying() || app.engine.playing || !!dj.rec?.recording;
-  const save=button("Save corrections",async()=>{
+  const save=button("Salva correzioni",async()=>{
     const code=camelot(key.value);
-    if(busy()){note.textContent="Pause the decks before editing.";return;}
+    if(busy()){note.textContent="Metti in pausa i deck prima di modificare.";return;}
     if(!code || !bpm.value || !start.value || !bpm.checkValidity() || !start.checkValidity() || start.valueAsNumber>=t.duration){
-      note.textContent="Check tempo, first beat and Camelot key.";return;
+      note.textContent="Controlla tempo, primo battito e tonalità Camelot.";return;
     }
     const next={...t};
     if(code!==t.key){ next.key=code;next.keyName=keyName(code);next.keySource="manual"; }
@@ -1189,28 +1189,28 @@ function trackDetails(t:DjTrack) {
       next.bpm=bpm.valueAsNumber;next.firstBeat=start.valueAsNumber;next.gridSource="manual";delete next.grid;delete next.average;
     }
     try { await library.put(next); Object.assign(t,next); dialog.close();app.render(); }
-    catch {note.textContent="Could not save corrections.";}
+    catch {note.textContent="Impossibile salvare le correzioni.";}
   },{class:"primary"});
-  const redo=button("Reanalyze",async()=>{
-    if(busy()){note.textContent="Pause the decks before analysis.";return;}
+  const redo=button("Rianalizza",async()=>{
+    if(busy()){note.textContent="Metti in pausa i deck prima dell'analisi.";return;}
     redo.disabled=save.disabled=true;
-    note.textContent="Analyzing local audio…";
+    note.textContent="Analisi dell'audio…";
     try {
       const blob=await library.audio(t.id);
       if(!blob || blob.size>128*1024*1024) throw Error();
       const data=await blob.arrayBuffer(),media=mediaInfo(new Uint8Array(data));
       const b=await decodeFile(app.ctx,data,t.file);
       if(b.duration>1200 || b.length>60e6 || b.numberOfChannels>8) throw Error();
-      if (busy() || !dialog.open) {note.textContent="Pause playback before analysis.";return;}
+      if (busy() || !dialog.open) {note.textContent="Ferma la riproduzione prima dell'analisi.";return;}
       const r=await analyze(b,uid("analysis"));
-      if(!dialog.open || busy()) {note.textContent="Paused. Retry with decks stopped.";return;}
+      if(!dialog.open || busy()) {note.textContent="In pausa. Riprova con i deck fermi.";return;}
       const next={...t,media,analysis:facts(r),decoded:{rate:b.sampleRate,channels:b.numberOfChannels},...r.loud};
       if(t.gridSource==="audio"){next.bpm=r.tempo.bpm;next.firstBeat=r.tempo.firstBeat;}
       if(t.keySource==="audio")Object.assign(next,importedKey(undefined,r.key));
       await rememberWave(t.id,r.wf);
       await library.put(next);Object.assign(t,next);
       dialog.close();app.render();trackDetails(t);
-    } catch {note.textContent="Analysis failed. Check the local file.";}
+    } catch {note.textContent="Analisi fallita. Controlla il file.";}
     finally {redo.disabled=save.disabled=false;}
   });
   const art=m?.cover && ["image/png","image/jpeg"].includes(m.cover.type) ? URL.createObjectURL(m.cover) : "";
@@ -1222,11 +1222,11 @@ function trackDetails(t:DjTrack) {
       if(toggle.checked) session.grant(cap);
       else {session.revoke(cap);preview.textContent="";}
     };
-    return h("label",null,toggle,cap==="metadata.read"?"Title, artist, BPM and key":"Cue and loop times");
+    return h("label",null,toggle,cap==="metadata.read"?"Titolo, artista, BPM e tonalità":"Posizioni di cue e loop");
   });
-  const permissions=h("details",null,h("summary",null,"Local adapter preview"),
-    h("p",null,"Read this track only. No network. Closing disconnects."),options,
-    h("div",{class:"bench-line"},button("Preview allowed data",async()=>{
+  const permissions=h("details",null,h("summary",null,"Anteprima adattatore locale"),
+    h("p",null,"Legge solo questa traccia. Nessuna rete. Chiudendo si disconnette."),options,
+    h("div",{class:"bench-line"},button("Anteprima dati consentiti",async()=>{
       preview.textContent="";
       try {
         const parts=[];
@@ -1236,32 +1236,32 @@ function trackDetails(t:DjTrack) {
         }
         if(options[1].querySelector("input")!.checked){
           const cues=await session.read("cues.read",t.id);
-          parts.push(cues.map(c=>c.sec+" s"+(c.end?" to "+c.end+" s":"")).join(", ")||"No cues");
+          parts.push(cues.map(c=>c.sec+" s"+(c.end?" to "+c.end+" s":"")).join(", ")||"Nessun cue");
         }
-        preview.textContent=parts.join(" / ")||"No access granted";
-      } catch {preview.textContent="Read unavailable. Check permissions or session quota.";}
-    }), button("Disconnect",()=>{session.disconnect();dialog.close();})),preview);
-  const dialog=h("dialog",{class:"track-info","aria-label":"Track details"},
-    h("div",{class:"bench-line"},art?h("img",{src:art,alt:"Embedded cover",width:72,height:72}):h("small",null,"No artwork"),
-      h("h2",null,t.title),button("Close",()=>dialog.close())),
+        preview.textContent=parts.join(" / ")||"Nessun accesso concesso";
+      } catch {preview.textContent="Lettura non disponibile. Controlla permessi o quota di sessione.";}
+    }), button("Disconnetti",()=>{session.disconnect();dialog.close();})),preview);
+  const dialog=h("dialog",{class:"track-info","aria-label":"Dettagli traccia"},
+    h("div",{class:"bench-line"},art?h("img",{src:art,alt:"Copertina inclusa",width:72,height:72}):h("small",null,"Nessuna copertina"),
+      h("h2",null,t.title),button("Chiudi",()=>dialog.close())),
     h("dl",null,
-      row("Artist",t.artist||undefined),row("Album artist",tags.albumArtist),row("Album",tags.album),
-      row("Genre / year",[tags.genre,tags.year].filter(Boolean).join(" · ")||undefined),row("ISRC",tags.isrc),
-      row("Title / artist source",[tags.title?"tag":"filename",tags.artist?"tag":t.artist?"filename":"missing"].join(" / ")),
-      row("File",t.relative??t.file),row("Audio",[m?.container??"Unknown container",m?.codec??"Unknown codec",format].join(" · ")),
-      row("Source",m?.rate?m.rate+" Hz · "+m.channels+" ch":undefined),
-      row("Playback",t.decoded?t.decoded.rate+" Hz · "+t.decoded.channels+" ch · "+t.duration.toFixed(2)+" s":undefined),
-      row("Levels",t.peak!==undefined?t.lufs+" LUFS · "+t.peak+" dBTP"+(a?.fullScale?" · full-scale sample":""):undefined),
-      row("Tags",[t.score?.bpm??tags.bpm,t.score?.key||tags.key].filter(Boolean).join(" · ")||"No tempo or key tag"),
-      row("Playing key",t.key+" "+t.keyName),
-      t.curated && row("XML key",t.curated.key||"Unknown"),
-      t.grid && t.grid.length>1 ? row("Tempo grid",t.grid.length+" anchors · "+t.grid.map(a=>a.bpm).slice(0,8).join(" → ")+" BPM. Deck uses the first tempo only. Editing the grid exports a single tempo.") : null,
-      row("Grid / key source",(t.gridSource??"unknown")+" / "+(t.keySource??"unknown")),
-      row("Audio estimate",a?(a.confidence?a.bpm+" BPM · confidence "+a.confidence.toFixed(2):"No pulse · 120 BPM fallback")+" · "+(a.fit?a.key+" · key fit "+a.fit.toFixed(2):"No tonal evidence"):undefined),
-      row("Cues and loops",t.cues.map(c=>(c.n<0?"Memory":c.n+1)+" at "+c.sec.toFixed(2)+(c.end?" to "+c.end.toFixed(2):"")+" s").join(", ")||"None")),
-    h("small",null,(a?.varying?"Tempo may vary. ":"")+"Single tempo grid. Verify the downbeat and half or double tempo by ear. Key fit measures correlation, not certainty."),
-    h("div",{class:"zone-grid"},h("label",null,"BPM",bpm),h("label",null,"First beat (s)",start),h("label",null,"Camelot",key)),
-    h("div",{class:"bench-line"},button("Half",()=>bpm.value=String(bpm.valueAsNumber/2)),button("Double",()=>bpm.value=String(bpm.valueAsNumber*2)),redo,save),note,permissions);
+      row("Artist",t.artist||undefined),row("Artista album",tags.albumArtist),row("Album",tags.album),
+      row("Genere / anno",[tags.genre,tags.year].filter(Boolean).join(" · ")||undefined),row("ISRC",tags.isrc),
+      row("Fonte titolo / artista",[tags.title?"tag":"filename",tags.artist?"tag":t.artist?"filename":"missing"].join(" / ")),
+      row("File",t.relative??t.file),row("Audio",[m?.container??"Contenitore sconosciuto",m?.codec??"Codec sconosciuto",format].join(" · ")),
+      row("Fonte",m?.rate?m.rate+" Hz · "+m.channels+" ch":undefined),
+      row("Riproduzione",t.decoded?t.decoded.rate+" Hz · "+t.decoded.channels+" ch · "+t.duration.toFixed(2)+" s":undefined),
+      row("Livelli",t.peak!==undefined?t.lufs+" LUFS · "+t.peak+" dBTP"+(a?.fullScale?" · campione a fondo scala":""):undefined),
+      row("Tag",[t.score?.bpm??tags.bpm,t.score?.key||tags.key].filter(Boolean).join(" · ")||"Nessun tag di tempo o tonalità"),
+      row("Tonalità in uso",t.key+" "+t.keyName),
+      t.curated && row("Tonalità XML",t.curated.key||"Sconosciuto"),
+      t.grid && t.grid.length>1 ? row("Griglia del tempo",t.grid.length+" anchors · "+t.grid.map(a=>a.bpm).slice(0,8).join(" → ")+" BPM. Il deck usa solo il primo tempo. Modificando la griglia si esporta un tempo unico.") : null,
+      row("Fonte griglia / tonalità",(t.gridSource??"unknown")+" / "+(t.keySource??"unknown")),
+      row("Stima dall'audio",a?(a.confidence?a.bpm+" BPM · confidence "+a.confidence.toFixed(2):"Nessun battito · uso 120 BPM")+" · "+(a.fit?a.key+" · affinità tonalità "+a.fit.toFixed(2):"Nessuna tonalità rilevata"):undefined),
+      row("Cue e loop",t.cues.map(c=>(c.n<0?"Memoria":c.n+1)+" at "+c.sec.toFixed(2)+(c.end?" to "+c.end.toFixed(2):"")+" s").join(", ")||"Nessuno")),
+    h("small",null,(a?.varying?"Il tempo può variare. ":"")+"Griglia a tempo unico. Verifica a orecchio il primo battito e il tempo dimezzato o doppio. L'affinità misura una correlazione, non una certezza."),
+    h("div",{class:"zone-grid"},h("label",null,"BPM",bpm),h("label",null,"Primo battito (s)",start),h("label",null,"Camelot",key)),
+    h("div",{class:"bench-line"},button("Metà",()=>bpm.value=String(bpm.valueAsNumber/2)),button("Doppio",()=>bpm.value=String(bpm.valueAsNumber*2)),redo,save),note,permissions);
   dialog.onclose=()=>{session.disconnect();if(art)URL.revokeObjectURL(art);dialog.remove();};
   document.body.append(dialog);
   dialog.showModal();

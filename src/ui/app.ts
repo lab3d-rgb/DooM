@@ -263,7 +263,7 @@ class App {
   // ---------- live code ----------
   compile(track: Track) {
     if (track.code === undefined) return;
-    if (this.isHeld(track.code)) { this.engine.patterns.delete(track.id); this.codeErrors.set(track.id, "Someone else wrote this code. Read it, then run it if you trust it."); return; }
+    if (this.isHeld(track.code)) { this.engine.patterns.delete(track.id); this.codeErrors.set(track.id, "Questo codice è stato scritto da altri. Leggilo ed eseguilo solo se ti fidi."); return; }
     const r = compile(track.code);
     if (r.error) this.codeErrors.set(track.id, r.error);
     else if (r.pattern) { this.codeErrors.delete(track.id); this.engine.patterns.set(track.id, r.pattern); }

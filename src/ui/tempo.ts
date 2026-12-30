@@ -27,9 +27,9 @@ export function setSig(bar: number, sig: Sig | null) {
 
 export function sigItems(bar: number, now: Sig): Item[] {
   return [...SIGS.map((s): Item => ({ label: text(s), hint: text(s) === text(now) ? "now" : "", run: () => setSig(bar, s) })), "line",
-    { label: "Another...", run: () => ask("Time signature, like 11/8", text(now), (v) => {
+    { label: "Altro...", run: () => ask("Indicazione di tempo, es. 11/8", text(now), (v) => {
       const s = v.split("/").map((x) => Number(x.trim()));
-      if (validSig(s)) setSig(bar, s); else toast("Write it as beats/note, like 7/8. The second number is 1, 2, 4, 8 or 16.", "error");
+      if (validSig(s)) setSig(bar, s); else toast("Scrivila come movimenti/valore, es. 7/8. Il secondo numero è 1, 2, 4, 8 o 16.", "error");
     }) }];
 }
 
@@ -45,12 +45,12 @@ export function rulerMenu(e: MouseEvent, beat: number, addMarker: (beat: number)
   const p = app.project, b = barAt(p, beat), change = p.sigs?.find((c) => c.bar === b.bar), tempo = p.tempo?.find((t) => t.beat > 0 && Math.abs(t.beat - b.start) < 1e-6);
   const x = e.clientX, y = e.clientY, n = `bar ${b.bar + 1}`;
   popMenu(x, y, [
-    { label: "Add a marker", run: () => addMarker(b.start) },
-    { label: `Time signature from ${n}`, hint: text(b.sig), run: () => popMenu(x, y, sigItems(b.bar, b.sig)) },
-    { label: `Tempo from ${n}`, hint: String(round(timeMap(p).bpm(b.start))), run: () => ask(`Tempo from ${n}, in BPM`, String(round(timeMap(p).bpm(b.start))), (v) => { if (Number(v) >= 20) setTempoAt(b.start, Number(v)); }) },
+    { label: "Aggiungi un marcatore", run: () => addMarker(b.start) },
+    { label: `Indicazione di tempo da ${n}`, hint: text(b.sig), run: () => popMenu(x, y, sigItems(b.bar, b.sig)) },
+    { label: `Tempo da ${n}`, hint: String(round(timeMap(p).bpm(b.start))), run: () => ask(`Tempo da ${n}, in BPM`, String(round(timeMap(p).bpm(b.start))), (v) => { if (Number(v) >= 20) setTempoAt(b.start, Number(v)); }) },
     (change || tempo) ? "line" : null,
-    !!change && { label: "Remove this time signature", bad: true, run: () => setSig(b.bar, null) },
-    !!tempo && { label: "Remove this tempo change", bad: true, run: () => dropTempo(tempo) },
+    !!change && { label: "Rimuovi questa indicazione di tempo", bad: true, run: () => setSig(b.bar, null) },
+    !!tempo && { label: "Rimuovi questo cambio di tempo", bad: true, run: () => dropTempo(tempo) },
   ]);
 }
 
@@ -79,7 +79,7 @@ function dropTempo(t: TempoPoint) {
 
 // The tempo row: click to add a change, drag to move it, right-click for more.
 export function tempoLane(width: number, zoom: number, snap: (b: number, free: boolean) => number): HTMLElement {
-  const el = h("div", { class: "lane auto-lane tempo-lane", style: "--hue:45", title: "Click to change the tempo here. Drag a point to move it, right-click it for more" });
+  const el = h("div", { class: "lane auto-lane tempo-lane", style: "--hue:45", title: "Clicca per cambiare il tempo qui. Trascina un punto per spostarlo, clic destro per altre opzioni" });
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), tip = h("div", { class: "auto-tip" });
   svg.setAttribute("class", "auto-svg"); svg.setAttribute("width", String(width));
   el.append(svg, tip);
@@ -100,9 +100,9 @@ export function tempoLane(width: number, zoom: number, snap: (b: number, free: b
   const more = (e: MouseEvent, i: number) => {
     const t = list[i];
     popMenu(e.clientX, e.clientY, [
-      { label: "Type a tempo", hint: `${t.bpm} BPM`, run: () => ask("Tempo in BPM", String(t.bpm), (v) => { if (Number(v) >= 20) setTempoAt(t.beat, Number(v)); }) },
-      !!list[i + 1] && { label: t.glide ? "Jump at the next point" : "Glide to the next point", run: () => { app.checkpoint(); app.engine.retime(() => settle(list.map((x) => (x === t ? { beat: t.beat, bpm: t.bpm, ...(t.glide ? {} : { glide: true }) } : x)))); app.changed({ audio: true }); } },
-      t.beat > 0 && { label: "Delete", bad: true, run: () => dropTempo(t) }]);
+      { label: "Scrivi un tempo", hint: `${t.bpm} BPM`, run: () => ask("Tempo in BPM", String(t.bpm), (v) => { if (Number(v) >= 20) setTempoAt(t.beat, Number(v)); }) },
+      !!list[i + 1] && { label: t.glide ? "Salta al punto successivo" : "Scivola al punto successivo", run: () => { app.checkpoint(); app.engine.retime(() => settle(list.map((x) => (x === t ? { beat: t.beat, bpm: t.bpm, ...(t.glide ? {} : { glide: true }) } : x)))); app.changed({ audio: true }); } },
+      t.beat > 0 && { label: "Elimina", bad: true, run: () => dropTempo(t) }]);
   };
   el.addEventListener("contextmenu", (e) => { e.preventDefault(); const c = (e.target as Element).closest("circle"); if (c) more(e, Number(c.getAttribute("data-i"))); });
   el.addEventListener("pointerdown", (e) => {
@@ -138,7 +138,7 @@ export function tempoLane(width: number, zoom: number, snap: (b: number, free: b
 
 export function tempoHead(close: () => void) {
   return h("div", { class: "lane-head auto-head tempo-head", style: "--hue:45" }, h("span", null, "Tempo"),
-    app.project.tempo?.length ? button("Clear", () => { app.checkpoint(); app.engine.retime(() => { delete app.project.tempo; }); app.changed({ audio: true }); }, { class: "xs ghost", title: "Use one tempo for the whole song" }) : button("Hide", close, { class: "xs ghost" }));
+    app.project.tempo?.length ? button("Cancella", () => { app.checkpoint(); app.engine.retime(() => { delete app.project.tempo; }); app.changed({ audio: true }); }, { class: "xs ghost", title: "Usa un solo tempo per tutto il brano" }) : button("Nascondi", close, { class: "xs ghost" }));
 }
 
 // ---------- grid ----------

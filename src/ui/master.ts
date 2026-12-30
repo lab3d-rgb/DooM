@@ -15,7 +15,7 @@ const st = {
   busy: false, playing: null as AudioBufferSourceNode | null, which: "out" as "mix" | "out",
 };
 
-const PRESETS: [string, string][] = [["-14", "Streaming (-14 LUFS)"], ["-16", "Apple Music, podcasts (-16)"], ["-11", "Loud streaming (-11)"], ["-9", "Club (-9)"], ["-7", "Club, very loud (-7)"]];
+const PRESETS: [string, string][] = [["-14", "Streaming (-14 LUFS)"], ["-16", "Apple Music, podcast (-16)"], ["-11", "Streaming ad alto volume (-11)"], ["-9", "Club (-9)"], ["-7", "Club, volume molto alto (-7)"]];
 
 async function decode(f: File) {
   const bytes = await f.arrayBuffer(), info = readRender(new Uint8Array(bytes));
@@ -73,51 +73,51 @@ const lufs = (v: number) => (isFinite(v) ? v.toFixed(1) : "-inf");
 export function masterView(): HTMLElement {
   const r = st.report;
   const drop = (label: string, name: string, onFile: (f: File) => void, extra?: Node) => {
-    const z = h("div", { class: "dropzone" }, h("div", { class: "glabel" }, label), h("div", null, name || "Drop an audio file or "), button(name ? "Replace" : "Choose file", async () => { const [f] = await pickFile("audio/*"); if (f) onFile(f); }, { class: "sm" }), extra ?? null);
+    const z = h("div", { class: "dropzone" }, h("div", { class: "glabel" }, label), h("div", null, name || "Trascina un file audio oppure "), button(name ? "Sostituisci" : "Scegli file", async () => { const [f] = await pickFile("audio/*"); if (f) onFile(f); }, { class: "sm" }), extra ?? null);
     z.addEventListener("dragover", (e) => { e.preventDefault(); z.classList.add("drop"); });
     z.addEventListener("dragleave", () => z.classList.remove("drop"));
     z.addEventListener("drop", (e) => { e.preventDefault(); z.classList.remove("drop"); const f = e.dataTransfer?.files[0]; if (f) onFile(f); });
     return z;
   };
-  const setMix = async (f: File) => { try { st.mix = await decode(f); st.mixName = f.name; st.out = null; st.report = null; app.render(); } catch { toast("Could not decode that file", "error"); } };
-  const setRef = async (f: File) => { try { st.ref = await decode(f); st.refName = f.name; app.render(); } catch { toast("Could not decode that file", "error"); } };
+  const setMix = async (f: File) => { try { st.mix = await decode(f); st.mixName = f.name; st.out = null; st.report = null; app.render(); } catch { toast("Impossibile decodificare il file", "error"); } };
+  const setRef = async (f: File) => { try { st.ref = await decode(f); st.refName = f.name; app.render(); } catch { toast("Impossibile decodificare il file", "error"); } };
 
   return h("div", { class: "view-master" },
     h("div", { class: "master-in" },
-      drop("Your mix", st.mixName, setMix, button("Use this project", async () => {
-        toast("Rendering the arrangement...");
-        st.mix = await app.render_offline(); st.mixName = `${app.project.name} (rendered)`; st.out = null; st.report = null; app.render();
+      drop("Il tuo mix", st.mixName, setMix, button("Usa questo progetto", async () => {
+        toast("Elaboro l'arrangiamento...");
+        st.mix = await app.render_offline(); st.mixName = `${app.project.name} (elaborato)`; st.out = null; st.report = null; app.render();
       }, { class: "sm ghost" })),
-      drop("Reference track (optional)", st.refName, setRef, st.ref ? button("Remove", () => { st.ref = null; st.refName = ""; app.render(); }, { class: "sm ghost" }) : h("span", { class: "muted sm" }, "A finished song you want yours to sound like.")),
+      drop("Brano di riferimento (facoltativo)", st.refName, setRef, st.ref ? button("Rimuovi", () => { st.ref = null; st.refName = ""; app.render(); }, { class: "sm ghost" }) : h("span", { class: "muted sm" }, "Un brano finito a cui vuoi che il tuo assomigli.")),
       h("div", { class: "master-opts" },
-        st.ref ? h("p", { class: "muted sm" }, "Matching tone, width and loudness to the reference.") : h("label", null, "Loudness ", select(String(st.target), PRESETS, (v) => { st.target = Number(v); })),
+        st.ref ? h("p", { class: "muted sm" }, "Adeguo timbro, ampiezza e volume al riferimento.") : h("label", null, "Volume ", select(String(st.target), PRESETS, (v) => { st.target = Number(v); })),
         h("div", { class: "krow" },
-          st.ref ? knob({ label: "Match", value: st.amount, min: 0, max: 1, fmt: (v) => `${Math.round(v * 100)}%`, onInput: (v) => { st.amount = v; } }) : null,
-          knob({ label: "Ceiling dBTP", value: st.ceiling, min: -3, max: -0.1, fmt: (v) => v.toFixed(1), onInput: (v) => { st.ceiling = v; } }),
-          knob({ label: "Width", value: st.width, min: 0, max: 1.6, def: 1, fmt: (v) => `${Math.round(v * 100)}%`, onInput: (v) => { st.width = v; } }),
-          st.ref ? null : knob({ label: "Tone", value: st.tone, min: 0, max: 1, def: 0.5, fmt: (v) => `${Math.round(v * 100)}%`, onInput: (v) => { st.tone = v; } }),
+          st.ref ? knob({ label: "Aderenza", value: st.amount, min: 0, max: 1, fmt: (v) => `${Math.round(v * 100)}%`, onInput: (v) => { st.amount = v; } }) : null,
+          knob({ label: "Limite dBTP", value: st.ceiling, min: -3, max: -0.1, fmt: (v) => v.toFixed(1), onInput: (v) => { st.ceiling = v; } }),
+          knob({ label: "Ampiezza", value: st.width, min: 0, max: 1.6, def: 1, fmt: (v) => `${Math.round(v * 100)}%`, onInput: (v) => { st.width = v; } }),
+          st.ref ? null : knob({ label: "Timbro", value: st.tone, min: 0, max: 1, def: 0.5, fmt: (v) => `${Math.round(v * 100)}%`, onInput: (v) => { st.tone = v; } }),
           knob({ label: "Glue", value: st.glue, min: 0, max: 1, def: 0.4, fmt: (v) => `${Math.round(v * 100)}%`, onInput: (v) => { st.glue = v; } }),
-          knob({ label: "Mono bass", value: st.monoBass, min: 0, max: 200, def: 0, fmt: (v) => (v < 20 ? "Off" : `${Math.round(v)} Hz`), onInput: (v) => { st.monoBass = v < 20 ? 0 : v; } })),
-        button(st.busy ? "Mastering..." : "Master it", run, { class: `primary ${!st.mix || st.busy ? "disabled" : ""}` }))),
+          knob({ label: "Bassi mono", value: st.monoBass, min: 0, max: 200, def: 0, fmt: (v) => (v < 20 ? "Off" : `${Math.round(v)} Hz`), onInput: (v) => { st.monoBass = v < 20 ? 0 : v; } })),
+        button(st.busy ? "Mastering in corso..." : "Avvia mastering", run, { class: `primary ${!st.mix || st.busy ? "disabled" : ""}` }))),
     r ? h("div", { class: "master-out" },
       h("div", { class: "stats" },
-        stat("Before", `${lufs(r.before.lufs)} LUFS`, `peak ${r.before.truePeak.toFixed(1)} dBTP`),
-        stat("After", `${lufs(r.after.lufs)} LUFS`, `peak ${r.after.truePeak.toFixed(1)} dBTP`),
-        r.limiter ? stat("Limiter", `${r.limiter.maxReductionDb.toFixed(1)} dB`, `glue ${(r.glueDb ?? 0).toFixed(1)} dB, limiter average ${r.limiter.avgReductionDb.toFixed(2)} dB`) : null,
-        r.reference ? stat("Reference", `${lufs(r.reference.lufs)} LUFS`, "") : null),
+        stat("Prima", `${lufs(r.before.lufs)} LUFS`, `picco ${r.before.truePeak.toFixed(1)} dBTP`),
+        stat("Dopo", `${lufs(r.after.lufs)} LUFS`, `picco ${r.after.truePeak.toFixed(1)} dBTP`),
+        r.limiter ? stat("Limiter", `${r.limiter.maxReductionDb.toFixed(1)} dB`, `glue ${(r.glueDb ?? 0).toFixed(1)} dB, media limiter ${r.limiter.avgReductionDb.toFixed(2)} dB`) : null,
+        r.reference ? stat("Riferimento", `${lufs(r.reference.lufs)} LUFS`, "") : null),
       st.mix && st.out ? waves(st.mix, st.out) : null,
       r.curve.length ? curveChart(r.curve) : null,
       h("div", { class: "row gap" },
-        button(h("span", null, needle(!!st.playing && st.which === "mix"), "Original"), () => audition("mix"), { class: `sm ${st.playing && st.which === "mix" ? "on" : ""}` }),
+        button(h("span", null, needle(!!st.playing && st.which === "mix"), "Originale"), () => audition("mix"), { class: `sm ${st.playing && st.which === "mix" ? "on" : ""}` }),
         button(h("span", null, needle(!!st.playing && st.which === "out"), "Master"), () => audition("out"), { class: `sm ${st.playing && st.which === "out" ? "on" : ""}` }),
-        button("Stop", () => { st.playing?.stop(); st.playing = null; app.render(); }, { class: "sm ghost" }),
+        button("Ferma", () => { st.playing?.stop(); st.playing = null; app.render(); }, { class: "sm ghost" }),
         h("span", { class: "grow" }),
         select(exportPref.format, EXPORT_FORMATS, (v) => setExportFormat(v), "sm"),
-        button("Export", () => { if (!st.out) return; const e = extOf(exportPref.format); download(`${(st.mixName || "master").replace(/\.[^.]+$/, "")}-master.${e}`, encodeAudio(chans(st.out), st.out.sampleRate, exportPref.format, st.out), MIME[e]); }, { class: "sm" }),
-        button("Send to DJ library", async () => { if (!st.out) return; const t = await addBufferToLibrary(st.out, `${(st.mixName || "Master").replace(/\.[^.]+$/, "").replace(/ \(rendered\)$/, "")} (master)`, ""); if (t) toast(`Added to the DJ library: ${t.bpm.toFixed(1)} BPM, ${t.key} ${t.keyName}`); }, { class: "sm ghost", title: "Analyse it and add it to the DJ library" })),
-    ) : h("div", { class: "master-out empty col" }, icon("master"), h("strong", null, st.mix ? "Ready. Press Master it" : "Choose your mix to begin"),
-      h("ol", { class: "steps-list" }, h("li", null, "Pick a mix: this project or an audio file."), h("li", null, "Set how loud it should be, or add a song to match."), h("li", null, "Press Master it, then compare before and after.")),
-      h("span", { class: "muted" }, "It all runs in this browser. Nothing is uploaded.")));
+        button("Esporta", () => { if (!st.out) return; const e = extOf(exportPref.format); download(`${(st.mixName || "master").replace(/\.[^.]+$/, "")}-master.${e}`, encodeAudio(chans(st.out), st.out.sampleRate, exportPref.format, st.out), MIME[e]); }, { class: "sm" }),
+        button("Invia alla libreria DJ", async () => { if (!st.out) return; const t = await addBufferToLibrary(st.out, `${(st.mixName || "Master").replace(/\.[^.]+$/, "").replace(/ \(elaborato\)$/, "")} (master)`, ""); if (t) toast(`Aggiunto alla libreria DJ: ${t.bpm.toFixed(1)} BPM, ${t.key} ${t.keyName}`); }, { class: "sm ghost", title: "Analizzalo e aggiungilo alla libreria DJ" })),
+    ) : h("div", { class: "master-out empty col" }, icon("master"), h("strong", null, st.mix ? "Pronto. Premi Avvia mastering" : "Scegli il mix per iniziare"),
+      h("ol", { class: "steps-list" }, h("li", null, "Scegli un mix: questo progetto o un file audio."), h("li", null, "Imposta il volume desiderato o aggiungi un brano di riferimento."), h("li", null, "Premi Avvia mastering, poi confronta prima e dopo.")),
+      h("span", { class: "muted" }, "Tutto avviene in questo browser. Non viene caricato nulla online.")));
 }
 
 function stat(label: string, big: string, small: string) {
@@ -127,7 +127,7 @@ function stat(label: string, big: string, small: string) {
 // The whole song before and after, on the same scale.
 function waves(mix: AudioBuffer, out: AudioBuffer) {
   const row = (label: string, b: AudioBuffer, cls: string) => {
-    const c = h("canvas", { class: `song-wave ${cls}`, role: "img", "aria-label": `${label} waveform` });
+    const c = h("canvas", { class: `song-wave ${cls}`, role: "img", "aria-label": `${label} forma d'onda` });
     requestAnimationFrame(() => {
       const w = c.clientWidth, hh = c.clientHeight, dpr = devicePixelRatio || 1, g = c.getContext("2d")!;
       if (!w) return;
@@ -137,7 +137,7 @@ function waves(mix: AudioBuffer, out: AudioBuffer) {
     });
     return h("div", { class: "song-wave-row" }, h("span", { class: "glabel" }, label), c);
   };
-  return h("div", { class: "song-waves" }, row("Before", mix, "was"), row("After", out, "now"));
+  return h("div", { class: "song-waves" }, row("Prima", mix, "was"), row("Dopo", out, "now"));
 }
 
 function curveChart(curve: MasterReport["curve"]) {
@@ -166,5 +166,5 @@ function curveChart(curve: MasterReport["curve"]) {
     t.textContent = c.freq >= 1000 ? `${c.freq / 1000}k` : String(c.freq);
     svg.appendChild(t);
   }
-  return h("div", { class: "curve-wrap" }, h("div", { class: "glabel" }, "EQ applied (mid in colour, side in grey)"), svg);
+  return h("div", { class: "curve-wrap" }, h("div", { class: "glabel" }, "EQ applicata (mid a colori, side in grigio)"), svg);
 }

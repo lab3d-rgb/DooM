@@ -56,7 +56,7 @@ export function eqCurve(t: Track, p: P, set: (k: string, v: number) => void) {
   const W = 380, H = 168, R = 18, y = (db: number) => H / 2 - (db / R) * (H / 2 - 10);
   let bins: Uint8Array<ArrayBuffer> | null = null, hot = -1;
   const pts = () => [{ x: fx(p.lowCut, W), y: y(0), k: "lowCut" }, ...BANDS.map(([g, f]) => ({ x: fx(p[f], W), y: y(p[g]), k: g })), { x: fx(p.highCut, W), y: y(0), k: "highCut" }];
-  const c = canvas(W, H, "EQ curve", (g) => {
+  const c = canvas(W, H, "Curva EQ", (g) => {
     gridLines(g, W, H);
     const an = app.engine.channels.get(t.id)?.meter;
     if (an && app.engine.playing) {
@@ -95,7 +95,7 @@ export function eqCurve(t: Track, p: P, set: (k: string, v: number) => void) {
 
 export function compCurve(type: "comp" | "limiter", p: P, gr: () => number) {
   const W = 150, H = 130, S = W - 22;
-  return canvas(W, H, "Level in against level out, and how much is being turned down", (g) => {
+  return canvas(W, H, "Livello in ingresso e uscita, e quanto viene attenuato", (g) => {
     g.fillStyle = tc("bg0"); g.fillRect(0, 0, W, H);
     const x = (d: number) => ((d + 60) / 60) * S, y = (d: number) => H - ((d + 60) / 60) * H;
     g.strokeStyle = tc("text"); g.globalAlpha = 0.15; g.lineWidth = 1; g.beginPath(); g.moveTo(0, H); g.lineTo(S, 0); g.stroke(); g.globalAlpha = 1;
@@ -110,7 +110,7 @@ export function compCurve(type: "comp" | "limiter", p: P, gr: () => number) {
 
 export function filterCurve(p: P, set: (k: string, v: number) => void) {
   const W = 220, H = 110;
-  const c = canvas(W, H, "Filter curve", (g) => {
+  const c = canvas(W, H, "Curva del filtro", (g) => {
     gridLines(g, W, H);
     const type = ["lowpass", "highpass", "bandpass"][Math.round(p.mode)] ?? "lowpass";
     g.beginPath();
@@ -128,7 +128,7 @@ export function filterCurve(p: P, set: (k: string, v: number) => void) {
 const watch = (c: { el: HTMLCanvasElement; draw: () => void }) => { requestAnimationFrame(() => { const box = c.el.closest(".kgroup"); for (const e of ["pointermove", "wheel", "keydown", "change", "dblclick"]) box?.addEventListener(e, () => requestAnimationFrame(c.draw)); }); return c.el; };
 
 export function filterShape(p: SynthParams, big = false) {
-  return watch(canvas(big ? 320 : 120, big ? 130 : 52, "Filter curve", (g, w, hh) => {
+  return watch(canvas(big ? 320 : 120, big ? 130 : 52, "Curva del filtro", (g, w, hh) => {
     g.fillStyle = tc("bg0"); g.fillRect(0, 0, w, hh);
     g.beginPath();
     for (let x = 0; x <= w; x += 2) g.lineTo(x, hh * 0.42 - (Math.max(-40, mag(p.filter, p.cutoff, xf(x, w), 0, p.res)) / 28) * hh * 0.42);
@@ -137,7 +137,7 @@ export function filterShape(p: SynthParams, big = false) {
 }
 
 export function ampShape(p: SynthParams, a: "a" | "fa", d: "d" | "fd", s: "s" | "fs", r: "r" | "fr", big = false) {
-  return watch(canvas(big ? 320 : 120, big ? 130 : 52, "Envelope shape", (g, w, hh) => {
+  return watch(canvas(big ? 320 : 120, big ? 130 : 52, "Forma dell'inviluppo", (g, w, hh) => {
     g.fillStyle = tc("bg0"); g.fillRect(0, 0, w, hh);
     const t = (v: number) => 5 + Math.sqrt(Math.min(4, v)) * (w / 7), y = (v: number) => hh - 4 - v * (hh - 10);
     const x1 = t(p[a]), x2 = x1 + t(p[d]), x3 = Math.max(x2 + 12, w - t(p[r]) - 3);

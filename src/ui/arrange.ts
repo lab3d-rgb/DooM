@@ -18,7 +18,7 @@ import { importAudio, rec } from "./recording.ts";
 
 let fitted = -1; // the opened song that was last zoomed to fit
 export const view = { zoom: 24, snap: Number(localStorage.getItem("openprod-snap") ?? 1), follow: true }; // px per beat, beats
-const SNAPS: [string, string][] = [["4", "Bar"], ["1", "Beat"], ["0.5", "1/8"], ["0.25", "1/16"], ["0", "Off"]];
+const SNAPS: [string, string][] = [["4", "Battuta"], ["1", "Tempo"], ["0.5", "1/8"], ["0.25", "1/16"], ["0", "No"]];
 const showAuto = new Set<string>();
 const autoTarget = new Map<string, AutoTarget>();
 export const picked = new Set<Placement>();
@@ -38,7 +38,7 @@ export function arrangeView(): HTMLElement {
   for (const pl of picked) if (!ownerOf(pl)) picked.delete(pl);
   const zoom = view.zoom, beats = Math.max(p.arrangeLen * 4, app.arrangementBeats() + 32, Math.ceil(innerWidth / zoom / 4) * 4), width = beats * zoom;
   const heads = h("div", { class: "lane-heads" }, h("div", { class: `ruler-pad ${p.markers?.length ? "marked" : ""}` },
-    button(h("span", null, icon("plus"), "Track"), (e) => trackMenu(e), { class: "xs", title: "Add a track" })));
+    button(h("span", null, icon("plus"), "Traccia"), (e) => trackMenu(e), { class: "xs", title: "Aggiungi una traccia" })));
   const canvas = h("div", { class: "lanes", style: `width:${width}px;--z:${zoom}px;--every:${barStep(zoom)}` });
   if (!plainBars()) { canvas.classList.add("odd"); canvas.append(barGrid(beats, zoom, barStep(zoom))); }
   const showTempo = tempoOpen ?? !!p.tempo?.length;
@@ -61,7 +61,7 @@ export function arrangeView(): HTMLElement {
       if (!all.includes(target)) target = "vol";
       heads.append(h("div", { class: "lane-head auto-head", style: `--hue:${safeHue(t.hue)}` },
         select(target, all.map((k) => [k, autoSpec(k, t).label + (t.auto?.some((l) => l.target === k && l.points.length) ? " *" : "")] as [AutoTarget, string]), (v) => { autoTarget.set(t.id, v); app.render(); }, "xs"),
-        button("Clear", () => { const l = t.auto?.find((x) => x.target === target); if (l) { app.checkpoint(); l.points = []; app.changed({ mix: true }); } }, { class: "xs ghost" })));
+        button("Cancella", () => { const l = t.auto?.find((x) => x.target === target); if (l) { app.checkpoint(); l.points = []; app.changed({ mix: true }); } }, { class: "xs ghost" })));
       canvas.append(autoLane(t, target, width));
     }
   }
@@ -102,17 +102,17 @@ export function arrangeView(): HTMLElement {
   });
 
   const tools = h("div", { class: "toolbar arr-tools" },
-    eng.mode === "session" ? h("div", { class: "note-chip" }, "The clip grid is playing.", button("Play the timeline", () => { app.stop(); eng.mode = "arrange"; app.play(eng.loop?.[0] ?? 0); }, { class: "xs primary" })) : null,
-    h("label", { class: "tool-lab", title: "Blocks and points line up to this. Hold Shift to move freely" }, icon("magnet"), "Snap ", select(String(view.snap), SNAPS, (v) => { view.snap = Number(v); localStorage.setItem("openprod-snap", v); app.render(); }, "xs")),
-    button(h("span", null, icon("cut"), "Split"), splitPicked, { class: "sm ghost", title: `Split at the playhead (${showKey(keyOf("split"))})` }),
-    button(h("span", null, icon("copy"), "Duplicate"), duplicatePicked, { class: "sm ghost", title: `Repeat the selected blocks after themselves (${showKey(keyOf("duplicate"))})` }),
-    button(h("span", null, icon("flag"), "Marker"), () => addMarker(floorBar(p, Math.max(0, eng.beat))), { class: "sm ghost", title: "Name this point in the song" }),
-    button(h("span", null, icon("metro"), "Tempo"), toggleTempo, { class: `sm ghost ${showTempo ? "on" : ""}`, title: "Show the tempo row, for tempo changes along the song" }),
-    button(h("span", null, icon("sliders"), "Automation"), () => toggleAutomation(), { class: `sm ghost ${showAuto.has(app.selTrack) ? "on" : ""}`, title: "Show curves for the selected track" }),
+    eng.mode === "session" ? h("div", { class: "note-chip" }, "È in riproduzione la griglia delle clip.", button("Riproduci la timeline", () => { app.stop(); eng.mode = "arrange"; app.play(eng.loop?.[0] ?? 0); }, { class: "xs primary" })) : null,
+    h("label", { class: "tool-lab", title: "Blocchi e punti si allineano a questa griglia. Tieni premuto Maiusc per muoverli liberamente" }, icon("magnet"), "Aggancio ", select(String(view.snap), SNAPS, (v) => { view.snap = Number(v); localStorage.setItem("openprod-snap", v); app.render(); }, "xs")),
+    button(h("span", null, icon("cut"), "Dividi"), splitPicked, { class: "sm ghost", title: `Dividi al cursore (${showKey(keyOf("split"))})` }),
+    button(h("span", null, icon("copy"), "Duplica"), duplicatePicked, { class: "sm ghost", title: `Ripeti i blocchi selezionati di seguito (${showKey(keyOf("duplicate"))})` }),
+    button(h("span", null, icon("flag"), "Marcatore"), () => addMarker(floorBar(p, Math.max(0, eng.beat))), { class: "sm ghost", title: "Dai un nome a questo punto del brano" }),
+    button(h("span", null, icon("metro"), "Tempo"), toggleTempo, { class: `sm ghost ${showTempo ? "on" : ""}`, title: "Mostra la riga del tempo, per i cambi di tempo nel brano" }),
+    button(h("span", null, icon("sliders"), "Automazione"), () => toggleAutomation(), { class: `sm ghost ${showAuto.has(app.selTrack) ? "on" : ""}`, title: "Mostra le curve della traccia selezionata" }),
     h("span", { class: "grow" }),
-    button("Capture scenes", () => captureScenes(), { class: "sm ghost", title: "Lay out every scene from the clip grid in order, 8 bars each" }),
-    button(h("span", null, "Follow"), () => { view.follow = !view.follow; app.render(); }, { class: `sm ghost ${view.follow ? "on" : ""}`, title: "Scroll along while the song plays" }),
-    h("div", { class: "zoomer" }, button("-", () => zoomBy(0.75), { class: "xs ghost", title: "Zoom out" }), button("Fit", () => { fit(1, 160); app.render(); }, { class: "xs ghost", title: "Show the whole song" }), button("+", () => zoomBy(1.33), { class: "xs ghost", title: "Zoom in (Ctrl + scroll)" })));
+    button("Cattura scene", () => captureScenes(), { class: "sm ghost", title: "Disponi in ordine tutte le scene della griglia, 8 battute ciascuna" }),
+    button(h("span", null, "Segui"), () => { view.follow = !view.follow; app.render(); }, { class: `sm ghost ${view.follow ? "on" : ""}`, title: "Scorri insieme alla riproduzione" }),
+    h("div", { class: "zoomer" }, button("-", () => zoomBy(0.75), { class: "xs ghost", title: "Riduci" }), button("Adatta", () => { fit(1, 160); app.render(); }, { class: "xs ghost", title: "Mostra l'intero brano" }), button("+", () => zoomBy(1.33), { class: "xs ghost", title: "Ingrandisci (Ctrl + rotellina)" })));
   const root = h("div", { class: `view-arrange lanes-${layout.lanes}` }, tools, h("div", { class: "arr" }, heads, body));
   editArea("arrange", { copy: copyPicked, cut: () => { copyPicked(); deletePicked(); }, paste, all: () => { for (const t of p.tracks) for (const pl of t.lane) picked.add(pl); app.render(); }, delete: deletePicked, duplicate: duplicatePicked, split: splitPicked, none: () => { picked.clear(); app.render(); } }, root);
   return root;
@@ -134,32 +134,32 @@ function zoomBy(k: number, at?: number) {
 
 function emptyTimeline() {
   const card = (ic: Parameters<typeof icon>[0], title: string, text: string, run: () => void) => h("button", { class: "start-card", onclick: run }, icon(ic), h("strong", null, title), h("span", null, text));
-  return h("div", { class: "start-cards" }, h("h2", null, "Start with a track"),
-    h("div", null, card("mic", "Record a voice or instrument", "Plug in or use the built-in mic.", () => addTrack("audio")),
-      card("drums", "Lay down drums", "16 pads, 15 kits.", () => addTrack("drums")),
-      card("piano", "Play keys or a synth", "Use a MIDI keyboard or your computer's.", () => addTrack("synth"))),
-    h("p", { class: "muted" }, "Or drop audio files anywhere here."));
+  return h("div", { class: "start-cards" }, h("h2", null, "Inizia con una traccia"),
+    h("div", null, card("mic", "Registra una voce o uno strumento", "Collega un microfono o usa quello integrato.", () => addTrack("audio")),
+      card("drums", "Crea la batteria", "16 pads, 15 kits.", () => addTrack("drums")),
+      card("piano", "Suona una tastiera o un synth", "Usa una tastiera MIDI o quella del computer.", () => addTrack("synth"))),
+    h("p", { class: "muted" }, "Oppure trascina qui dei file audio."));
 }
 
 function trackMenu(e: MouseEvent) {
   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-  popMenu(r.left, r.bottom + 4, ([["audio", "Audio", "Record or import"], ["synth", "Synth", ""], ["drums", "Drums", ""], ["sampler", "Sampler", ""], ["code", "Code", "Patterns"], ["midi", "MIDI out", "Hardware"]] as const).map(([k, label, hint]) => ({ label, hint, run: () => addTrack(k) })));
+  popMenu(r.left, r.bottom + 4, ([["audio", "Audio", "Registra o importa"], ["synth", "Synth", ""], ["drums", "Drums", ""], ["sampler", "Sampler", ""], ["code", "Code", "Pattern"], ["midi", "MIDI out", "Hardware"]] as const).map(([k, label, hint]) => ({ label, hint, run: () => addTrack(k) })));
 }
 
 function rulerEl(beats: number) {
   const zoom = view.zoom, eng = app.engine, p = app.project;
-  const ruler = h("div", { class: `ruler ${p.markers?.length ? "marked" : ""}`, style: `width:${beats * zoom}px`, title: "Click to move the playhead, drag to loop, double-click to add a marker, right-click for time signature and tempo" });
+  const ruler = h("div", { class: `ruler ${p.markers?.length ? "marked" : ""}`, style: `width:${beats * zoom}px`, title: "Clic per spostare il cursore, trascina per il loop, doppio clic per un marcatore, clic destro per tempo e indicazione di tempo" });
   ruler.append(...barNumbers(beats, zoom));
   if (eng.loop) ruler.append(h("div", { class: "loopbar", style: `left:${eng.loop[0] * zoom}px;width:${(eng.loop[1] - eng.loop[0]) * zoom}px` }));
   for (const m of p.markers ?? []) {
-    const el = h("button", { class: "marker", style: `left:${m.beat * zoom}px`, title: `${m.name}. Click to jump, right-click for more` }, m.name);
+    const el = h("button", { class: "marker", style: `left:${m.beat * zoom}px`, title: `${m.name}. Clic per andare qui, clic destro per altre opzioni` }, m.name);
     el.addEventListener("pointerdown", (e) => e.stopPropagation());
     el.addEventListener("click", () => seek(m.beat));
     el.addEventListener("dblclick", (e) => e.stopPropagation());
     el.addEventListener("contextmenu", (e) => { e.preventDefault(); e.stopPropagation(); popMenu(e.clientX, e.clientY, [
-      { label: "Rename", run: () => ask("Marker name", m.name, (v) => { app.checkpoint(); m.name = v; app.changed(); }) },
-      { label: "Loop this section", run: () => { const next = (p.markers ?? []).map((x) => x.beat).filter((b) => b > m.beat).sort((a, b) => a - b)[0] ?? app.arrangementBeats(); if (next > m.beat) { eng.loop = [m.beat, next]; app.render(); } } },
-      { label: "Delete", bad: true, run: () => { app.checkpoint(); p.markers = p.markers!.filter((x) => x !== m); app.changed(); } }]); });
+      { label: "Rinomina", run: () => ask("Nome del marcatore", m.name, (v) => { app.checkpoint(); m.name = v; app.changed(); }) },
+      { label: "Metti in loop questa sezione", run: () => { const next = (p.markers ?? []).map((x) => x.beat).filter((b) => b > m.beat).sort((a, b) => a - b)[0] ?? app.arrangementBeats(); if (next > m.beat) { eng.loop = [m.beat, next]; app.render(); } } },
+      { label: "Elimina", bad: true, run: () => { app.checkpoint(); p.markers = p.markers!.filter((x) => x !== m); app.changed(); } }]); });
     ruler.append(el);
   }
   const under = (e: MouseEvent) => Math.max(0, (e.clientX - ruler.getBoundingClientRect().left) / zoom);
@@ -198,8 +198,8 @@ export function seek(beat: number) {
 }
 
 function addMarker(beat: number) {
-  const names = ["Intro", "Verse", "Chorus", "Verse 2", "Bridge", "Outro"];
-  ask("Name this section", names[app.project.markers?.length ?? 0] ?? "Section", (v) => {
+  const names = ["Intro", "Strofa", "Ritornello", "Strofa 2", "Ponte", "Outro"];
+  ask("Dai un nome alla sezione", names[app.project.markers?.length ?? 0] ?? "Sezione", (v) => {
     app.checkpoint();
     app.project.markers = [...(app.project.markers ?? []).filter((m) => m.beat !== beat), { beat, name: v }].sort((a, b) => a.beat - b.beat);
     app.changed();
@@ -208,12 +208,12 @@ function addMarker(beat: number) {
 
 function headEl(t: Track) {
   const el = h("div", { class: `lane-head ${t.id === app.selTrack ? "sel" : ""}`, style: `--hue:${safeHue(t.hue)}`, "data-track": t.id, onclick: () => { app.selTrack = t.id; app.render(); } },
-    h("div", { class: "lh-text" }, h("div", { class: "tname", title: "Double-click to rename", ondblclick: () => ask("Track name", t.name, (v) => { app.checkpoint(); t.name = v; app.changed(); }) }, t.name), h("div", { class: "tkind" }, trackKind(t), ...whoIsOn(t.id))),
+    h("div", { class: "lh-text" }, h("div", { class: "tname", title: "Doppio clic per rinominare", ondblclick: () => ask("Nome della traccia", t.name, (v) => { app.checkpoint(); t.name = v; app.changed(); }) }, t.name), h("div", { class: "tkind" }, trackKind(t), ...whoIsOn(t.id))),
     h("div", { class: "row" },
-      t.instrument.type === "audio" ? h("span", { class: `arm ${t.id === app.selTrack ? "on" : ""}`, title: "Selected audio tracks record when you press Record" }, icon("mic")) : null,
-      button("M", (e) => { e.stopPropagation(); t.mute = !t.mute; app.changed({ mix: true }); }, { class: `xs ${t.mute ? "on warn" : ""}`, title: "Mute" }),
+      t.instrument.type === "audio" ? h("span", { class: `arm ${t.id === app.selTrack ? "on" : ""}`, title: "Le tracce audio selezionate registrano quando premi Registra" }, icon("mic")) : null,
+      button("M", (e) => { e.stopPropagation(); t.mute = !t.mute; app.changed({ mix: true }); }, { class: `xs ${t.mute ? "on warn" : ""}`, title: "Muto" }),
       button("S", (e) => { e.stopPropagation(); t.solo = !t.solo; app.changed({ mix: true }); }, { class: `xs ${t.solo ? "on" : ""}`, title: "Solo" }),
-      button("A", (e) => { e.stopPropagation(); toggleAutomation(t); }, { class: `xs ${showAuto.has(t.id) ? "on" : ""} ${t.auto?.some((l) => l.points.length) ? "has-auto" : ""}`, title: "Show automation" })));
+      button("A", (e) => { e.stopPropagation(); toggleAutomation(t); }, { class: `xs ${showAuto.has(t.id) ? "on" : ""} ${t.auto?.some((l) => l.points.length) ? "has-auto" : ""}`, title: "Mostra automazione" })));
   el.addEventListener("contextmenu", (e) => { e.preventDefault(); app.selTrack = t.id; popMenu(e.clientX, e.clientY, trackItems(t)); });
   // Drag a track up or down to reorder.
   el.addEventListener("pointerdown", (e) => {
@@ -243,16 +243,16 @@ function headEl(t: Track) {
 
 export function trackItems(t: Track) {
   return [
-    { label: "Rename", run: () => ask("Track name", t.name, (v) => { app.checkpoint(); t.name = v; app.changed(); }) },
-    { label: "Change color", run: () => { app.checkpoint(); t.hue = (t.hue + 40) % 360; for (const c of [...t.slots, ...(t.pool ?? [])]) if (c) c.color = t.hue; app.changed(); } },
-    { label: "Duplicate track", run: () => duplicateTrack(t) },
-    { label: "Delete track", bad: true, run: () => deleteTrack(t) },
+    { label: "Rinomina", run: () => ask("Nome della traccia", t.name, (v) => { app.checkpoint(); t.name = v; app.changed(); }) },
+    { label: "Cambia colore", run: () => { app.checkpoint(); t.hue = (t.hue + 40) % 360; for (const c of [...t.slots, ...(t.pool ?? [])]) if (c) c.color = t.hue; app.changed(); } },
+    { label: "Duplica traccia", run: () => duplicateTrack(t) },
+    { label: "Elimina traccia", bad: true, run: () => deleteTrack(t) },
   ];
 }
 
 export function duplicateTrack(t: Track) {
   app.checkpoint();
-  const c: Track = { ...structuredClone(t), id: uid("t"), name: `${t.name} copy` };
+  const c: Track = { ...structuredClone(t), id: uid("t"), name: `${t.name} copia` };
   const ids = new Map<string, string>();
   for (const k of [...c.slots, ...(c.pool ?? [])]) if (k) { const id = uid("c"); ids.set(k.id, id); k.id = id; }
   for (const pl of c.lane) pl.clip = ids.get(pl.clip) ?? pl.clip;
@@ -291,7 +291,7 @@ function laneEvents(lane: HTMLElement, t: Track) {
     if (t.instrument.type === "audio") return;
     const start = floorBar(app.project, beatAt(e.clientX)), bar = ceilBar(app.project, start + 0.01) - start, room = Math.min(...t.lane.map((p) => p.start).filter((s) => s > start), start + bar) - start;
     app.checkpoint();
-    const clip = newClip("New clip", Math.max(1, Math.min(bar, room)), t.hue), pl = { clip: clip.id, start, len: clip.len };
+    const clip = newClip("Nuova clip", Math.max(1, Math.min(bar, room)), t.hue), pl = { clip: clip.id, start, len: clip.len };
     (t.pool ??= []).push(clip);
     t.lane.push(pl);
     picked.clear(); picked.add(pl);
@@ -327,7 +327,7 @@ function laneEvents(lane: HTMLElement, t: Track) {
 }
 
 function liveBlock(t: Track) {
-  const c = h("canvas"), el = h("div", { class: "block live", style: `left:${rec.start * view.zoom}px;--hue:${safeHue(t.hue)}` }, h("span", null, "Recording"), c);
+  const c = h("canvas"), el = h("div", { class: "block live", style: `left:${rec.start * view.zoom}px;--hue:${safeHue(t.hue)}` }, h("span", null, "Registrazione"), c);
   const tick = () => {
     if (!el.isConnected || !rec.on) return;
     requestAnimationFrame(tick);
@@ -381,8 +381,8 @@ function block(t: Track, pl: Placement, rows: Row[]) {
   const clip = clipOf(t, pl.clip), hue = safeHue(clip?.color ?? t.hue), a = clip?.audio;
   const cv = h("canvas", { class: "bcanvas" });
   const el = h("div", { class: `block ${picked.has(pl) ? "sel" : ""} ${a ? "audio" : ""}`, style: `left:${pl.start * view.zoom}px;width:${pl.len * view.zoom}px;--hue:${hue}` },
-    h("span", { class: "bname" }, clip?.name ?? "Missing clip", a?.takes && a.takes.length > 1 ? h("em", null, `${a.takes.length} takes`) : null, a?.tune ? h("em", null, "tuned") : null), cv,
-    h("div", { class: "grip l", title: "Drag to trim the start" }), h("div", { class: "grip", title: "Drag to trim or repeat" })) as HTMLElement & { pl?: Placement };
+    h("span", { class: "bname" }, clip?.name ?? "Clip mancante", a?.takes && a.takes.length > 1 ? h("em", null, `${a.takes.length} registrazioni`) : null, a?.tune ? h("em", null, "tuned") : null), cv,
+    h("div", { class: "grip l", title: "Trascina per tagliare l'inizio" }), h("div", { class: "grip", title: "Trascina per tagliare o ripetere" })) as HTMLElement & { pl?: Placement };
   el.pl = pl;
   const paint = () => { if (clip && el.isConnected) paintClip(cv, clip, pl, pl.len * view.zoom, cv.clientHeight || 30, getComputedStyle(cv).color); };
   requestAnimationFrame(paint);
@@ -390,7 +390,7 @@ function block(t: Track, pl: Placement, rows: Row[]) {
     // Fades: drag the two dots along the top edge.
     const spb = 60 / timeMap(app.project).bpm(pl.start), len = Math.min(pl.len, clip!.len) * spb;
     for (const side of ["fadeIn", "fadeOut"] as const) {
-      const dot = h("div", { class: `fade ${side}`, title: side === "fadeIn" ? "Drag to fade in" : "Drag to fade out" });
+      const dot = h("div", { class: `fade ${side}`, title: side === "fadeIn" ? "Trascina per la dissolvenza in entrata" : "Trascina per la dissolvenza in uscita" });
       const put = () => { const px = (a[side] / spb) * view.zoom; dot.style[side === "fadeIn" ? "left" : "right"] = `${Math.max(2, px - 4)}px`; };
       put();
       dot.addEventListener("pointerdown", (e) => {
@@ -411,15 +411,15 @@ function block(t: Track, pl: Placement, rows: Row[]) {
     const beat = snapTo((e.clientX - el.getBoundingClientRect().left) / view.zoom + pl.start, e.shiftKey);
     const shared = t.lane.filter((x) => x.clip === pl.clip).length > 1 || t.slots.some((c) => c?.id === pl.clip);
     popMenu(e.clientX, e.clientY, [
-      { label: "Split here", run: () => { app.checkpoint(); split(t, pl, beat); app.changed({ audio: true }); } },
-      { label: "Duplicate", hint: showKey(keyOf("duplicate")), run: duplicatePicked },
-      { label: "Copy", hint: showKey(keyOf("copy")), run: copyPicked },
-      { label: "Loop this", run: () => { app.engine.loop = [pl.start, pl.start + pl.len]; app.render(); } },
-      !!clip && { label: "Rename", run: () => ask("Clip name", clip.name, (v) => { app.checkpoint(); clip.name = v; app.changed(); }) },
-      shared && { label: "Edit separately", hint: "own copy", run: () => { app.checkpoint(); app.selClip = makeUnique(t, pl)?.id ?? null; app.changed(); } },
-      a ? { label: a.reverse ? "Play forward" : "Reverse", run: () => { app.checkpoint(); a.reverse = !a.reverse; app.changed({ audio: true }); } } : null,
+      { label: "Dividi qui", run: () => { app.checkpoint(); split(t, pl, beat); app.changed({ audio: true }); } },
+      { label: "Duplica", hint: showKey(keyOf("duplicate")), run: duplicatePicked },
+      { label: "Copia", hint: showKey(keyOf("copy")), run: copyPicked },
+      { label: "Metti in loop", run: () => { app.engine.loop = [pl.start, pl.start + pl.len]; app.render(); } },
+      !!clip && { label: "Rinomina", run: () => ask("Nome della clip", clip.name, (v) => { app.checkpoint(); clip.name = v; app.changed(); }) },
+      shared && { label: "Modifica separatamente", hint: "copia indipendente", run: () => { app.checkpoint(); app.selClip = makeUnique(t, pl)?.id ?? null; app.changed(); } },
+      a ? { label: a.reverse ? "Riproduci in avanti" : "Inverti", run: () => { app.checkpoint(); a.reverse = !a.reverse; app.changed({ audio: true }); } } : null,
       "line",
-      { label: "Delete", hint: showKey(keyOf("delete")), bad: true, run: deletePicked },
+      { label: "Elimina", hint: showKey(keyOf("delete")), bad: true, run: deletePicked },
     ]);
   });
   el.addEventListener("pointerdown", (e) => {
@@ -538,7 +538,7 @@ function paste() {
 
 function captureScenes() {
   const p = app.project;
-  if (p.tracks.some((t) => t.lane.length) && !confirm("This replaces what is on the timeline. Go on? You can undo it.")) return;
+  if (p.tracks.some((t) => t.lane.length) && !confirm("Il contenuto della timeline verrà sostituito. Continuare? Puoi annullare.")) return;
   app.checkpoint();
   for (const t of p.tracks) t.lane = [];
   const long = 8 * barLen(p.sig);
@@ -583,7 +583,7 @@ function autoLane(t: Track, target: AutoTarget, width: number) {
       : [[0, spec.rest], [width / zoom, spec.rest]] as [number, number][];
     const at = line.map(([b, v]) => `${b * zoom},${toY(v, H)}`).join(" ");
     svg.innerHTML = (pts.length ? `<polygon points="0,${H} ${at} ${width},${H}"/>` : "") + `<polyline class="${pts.length ? "" : "rest"}" points="${at}"/>` +
-      pts.map(([b, v], i) => `<circle data-i="${i}" cx="${b * zoom}" cy="${toY(v, H)}" r="5"><title>${fmt(v)} at bar ${barAt(app.project, b).bar + 1}</title></circle>`).join("");
+      pts.map(([b, v], i) => `<circle data-i="${i}" cx="${b * zoom}" cy="${toY(v, H)}" r="5"><title>${fmt(v)} alla battuta ${barAt(app.project, b).bar + 1}</title></circle>`).join("");
   };
   requestAnimationFrame(draw);
   el.addEventListener("contextmenu", (e) => e.preventDefault());

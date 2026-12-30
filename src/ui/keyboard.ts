@@ -45,8 +45,8 @@ function recordTarget(trackId: string): { clip: Clip; start: number } | null {
   if (!keys.checkpointed) { app.checkpoint(); keys.checkpointed = true; }
   if (s.playing !== null && t.slots[s.playing]) return { clip: t.slots[s.playing]!, start: s.startBeat };
   let i = t.slots.findIndex((c) => !c);
-  if (i < 0) { i = t.slots.length; for (const tr of app.project.tracks) tr.slots.push(null); app.project.scenes.push(`Scene ${i + 1}`); }
-  const bar = barLen(app.project.sig), clip = newClip("Recorded", 4 * bar, t.hue);
+  if (i < 0) { i = t.slots.length; for (const tr of app.project.tracks) tr.slots.push(null); app.project.scenes.push(`Scena ${i + 1}`); }
+  const bar = barLen(app.project.sig), clip = newClip("Registrata", 4 * bar, t.hue);
   t.slots[i] = clip;
   s.playing = i; s.queued = null; s.startBeat = Math.floor(eng.beat / bar) * bar;
   app.selClip = clip.id;
@@ -62,7 +62,7 @@ function timelineTarget(t: Track): { clip: Clip; start: number } | null {
   if (!keys.checkpointed) { app.checkpoint(); keys.checkpointed = true; growing = null; }
   if (growing?.track !== t.id || !t.lane.includes(growing.pl) || beat < growing.pl.start - 0.2) {
     const start = eng.loop ? eng.loop[0] : floorBar(app.project, Math.max(0, beat + 0.08)), len = eng.loop ? eng.loop[1] - eng.loop[0] : barAt(app.project, start).len;
-    const clip = newClip("Recorded", len, t.hue), pl: Placement = { clip: clip.id, start, len };
+    const clip = newClip("Registrata", len, t.hue), pl: Placement = { clip: clip.id, start, len };
     carve(t, start, start + len);
     (t.pool ??= []).push(clip);
     t.lane.push(pl);
@@ -188,20 +188,20 @@ export function keyboardDock(): HTMLElement {
   kb.addEventListener("pointercancel", up);
 
   const t = app.track;
-  const range = `${NAMES[lo % 12]}${Math.floor(lo / 12) - 1} to ${NAMES[hi % 12]}${Math.floor(hi / 12) - 1}`;
+  const range = `${NAMES[lo % 12]}${Math.floor(lo / 12) - 1} a ${NAMES[hi % 12]}${Math.floor(hi / 12) - 1}`;
   const head = h("div", { class: "kb-head" },
-    h("span", { class: "kb-target" }, icon("piano"), t ? t.name : "No track"),
-    button("-", () => { keys.octave = Math.max(0, keys.octave - 1); app.octave = keys.octave + 1; app.render(); }, { class: "xs", title: "Octave down (Z)" }),
+    h("span", { class: "kb-target" }, icon("piano"), t ? t.name : "Nessuna traccia"),
+    button("-", () => { keys.octave = Math.max(0, keys.octave - 1); app.octave = keys.octave + 1; app.render(); }, { class: "xs", title: "Ottava giù (Z)" }),
     h("span", { class: "lcd sm" }, range),
-    button("+", () => { keys.octave = Math.min(8 - octaves, keys.octave + 1); app.octave = keys.octave + 1; app.render(); }, { class: "xs", title: "Octave up (X)" }),
-    button("Touch velocity", () => { keys.touchVel = !keys.touchVel; app.render(); }, { class: `xs ${keys.touchVel ? "on" : ""}`, title: "Lower on a key plays louder. Off: every note uses the velocity slider" }),
-    h("label", { class: "kb-vel", title: "Velocity for the computer keyboard and when touch velocity is off" }, h("span", { class: "dim xs" }, "Vel"),
+    button("+", () => { keys.octave = Math.min(8 - octaves, keys.octave + 1); app.octave = keys.octave + 1; app.render(); }, { class: "xs", title: "Ottava su (X)" }),
+    button("Velocity al tocco", () => { keys.touchVel = !keys.touchVel; app.render(); }, { class: `xs ${keys.touchVel ? "on" : ""}`, title: "Più in basso tocchi il tasto, più forte suona. Disattivato: vale il cursore velocity" }),
+    h("label", { class: "kb-vel", title: "Velocity per la tastiera del computer e quando quella al tocco è disattivata" }, h("span", { class: "dim xs" }, "Vel"),
       h("input", { type: "range", min: 0.05, max: 1, step: 0.01, value: keys.vel, oninput: (e: Event) => { keys.vel = Number((e.target as HTMLInputElement).value); } })),
-    button("Sustain", () => { setSustain(!keys.sustain); app.render(); }, { class: `xs ${keys.sustain ? "on" : ""}`, title: "Hold notes after release. A sustain pedal (CC 64) works too" }),
+    button("Sustain", () => { setSustain(!keys.sustain); app.render(); }, { class: `xs ${keys.sustain ? "on" : ""}`, title: "Mantiene le note dopo il rilascio. Funziona anche un pedale sustain (CC 64)" }),
     h("span", { class: "grow" }),
-    button(h("span", null, icon("rec"), keys.rec ? "Recording" : "Record"), () => { keys.rec = !keys.rec; keys.checkpointed = false; if (keys.rec && !app.engine.playing) app.play(); app.render(); },
-      { class: `xs rec ${keys.rec ? "on" : ""}`, title: "Record what you play into the clip that is playing on this track, or into a new 4 bar clip" }),
-    select(String(keys.quant), [["0", "Free"], ["0.25", "1/16"], ["0.5", "1/8"], ["1", "1/4"]], (v) => { keys.quant = Number(v); }, "xs"),
-    button(icon("x"), () => toggleKeys(), { class: "xs ghost", title: "Hide the keyboard" }));
+    button(h("span", null, icon("rec"), keys.rec ? "Registrazione" : "Registra"), () => { keys.rec = !keys.rec; keys.checkpointed = false; if (keys.rec && !app.engine.playing) app.play(); app.render(); },
+      { class: `xs rec ${keys.rec ? "on" : ""}`, title: "Registra ciò che suoni nella clip in riproduzione su questa traccia, o in una nuova clip di 4 battute" }),
+    select(String(keys.quant), [["0", "Libero"], ["0.25", "1/16"], ["0.5", "1/8"], ["1", "1/4"]], (v) => { keys.quant = Number(v); }, "xs"),
+    button(icon("x"), () => toggleKeys(), { class: "xs ghost", title: "Nascondi la tastiera" }));
   return h("section", { class: "kb-dock" }, head, viz.keysRiver ? river : null, kb);
 }

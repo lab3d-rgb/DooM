@@ -2,11 +2,11 @@ import type { View } from "./app.ts";
 import type { IconName } from "./dom.ts";
 
 export const VIEW_INFO: Record<View, { label: string; icon: IconName; group: string; about: string }> = {
-  arrange: { label: "Arrange", icon: "arrange", group: "Make", about: "The timeline: record, place and edit clips from start to end" },
-  session: { label: "Session", icon: "grid", group: "Make", about: "The clip grid: launch loops and try ideas" },
-  sound: { label: "Sound Design", icon: "synth", group: "Make", about: "Build a synth or sampler sound" },
-  code: { label: "Code", icon: "code", group: "Make", about: "Write patterns as code" },
-  mix: { label: "Mixer", icon: "mixer", group: "Finish", about: "Balance tracks, effects and sends" },
-  master: { label: "Master", icon: "master", group: "Finish", about: "Make the finished song loud and even" },
-  dj: { label: "DJ", icon: "disc", group: "Perform", about: "Mix finished songs on two or four decks" },
+  arrange: { label: "Arrangiamento", icon: "arrange", group: "Crea", about: "La timeline: registra, posiziona e modifica le clip dall'inizio alla fine" },
+  session: { label: "Sessione", icon: "grid", group: "Crea", about: "La griglia delle clip: lancia i loop e prova le idee" },
+  sound: { label: "Sound design", icon: "synth", group: "Crea", about: "Crea un suono con il synth o il campionatore" },
+  code: { label: "Codice", icon: "code", group: "Crea", about: "Scrivi pattern sotto forma di codice" },
+  mix: { label: "Mixer", icon: "mixer", group: "Rifinisci", about: "Bilancia tracce, effetti e mandate" },
+  master: { label: "Master", icon: "master", group: "Rifinisci", about: "Dai al brano finito volume e uniformità" },
+  dj: { label: "DJ", icon: "disc", group: "Suona", about: "Mixa brani finiti su due o quattro deck" },
 };

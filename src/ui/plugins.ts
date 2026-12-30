@@ -17,10 +17,10 @@ export function distrust(site: string) { localStorage.setItem(SITES, JSON.string
 
 const CDN = "https://cdn.jsdelivr.net/npm/burns-audio-wam@0.2.54/dist/plugins/";
 const EXAMPLES: (Known & { about: string })[] = [
-  { name: "Simple Distortion", url: `${CDN}distortion/index.js`, instrument: false, about: "Effect" },
-  { name: "Delay", url: `${CDN}delay/index.js`, instrument: false, about: "Effect" },
-  { name: "Reverb", url: `${CDN}reverb/index.js`, instrument: false, about: "Effect" },
-  { name: "Synth-101", url: `${CDN}synth101/index.js`, instrument: true, about: "Instrument" },
+  { name: "Simple Distortion", url: `${CDN}distortion/index.js`, instrument: false, about: "Effetto" },
+  { name: "Delay", url: `${CDN}delay/index.js`, instrument: false, about: "Effetto" },
+  { name: "Reverb", url: `${CDN}reverb/index.js`, instrument: false, about: "Effetto" },
+  { name: "Synth-101", url: `${CDN}synth101/index.js`, instrument: true, about: "Strumento" },
 ];
 
 // Settings are read back from open plugins every few seconds, because plugins do not say when a knob moves.
@@ -58,11 +58,11 @@ export function pluginPanel(t: Track, id: string, ref: PluginRef, instrument = f
 
 function pluginBody(t: Track, id: string, ref: PluginRef, s?: Slot): HTMLElement {
   if (!trusted(ref.url)) return h("div", { class: "stack plugin-ask" },
-    h("strong", null, `${ref.name} is off`),
-    h("p", { class: "muted sm" }, "This song uses a plugin from ", h("b", null, host(ref.url)), ". A plugin can read and change everything OpenProd keeps in this browser. Turn it on only if you trust that site. Until then the sound passes by it."),
-    button(`Trust ${host(ref.url)} and turn it on`, () => { trust(ref.url); app.changed({ rebuild: true }); }, { class: "sm" }));
-  if (s?.error) return h("div", { class: "stack plugin-ask" }, h("strong", null, `${ref.name} did not load`), h("p", { class: "muted sm" }, s.error), button("Try again", () => { app.engine.plugins!.remove(id); app.changed({ rebuild: t }); }, { class: "sm" }));
-  if (!s?.wam) return h("p", { class: "muted sm" }, `Loading ${ref.name} from ${host(ref.url)}...`);
+    h("strong", null, `${ref.name} è disattivato`),
+    h("p", { class: "muted sm" }, "Questo brano usa un plugin da ", h("b", null, host(ref.url)), ". Un plugin può leggere e modificare tutto ciò che OpenProd conserva in questo browser. Attivalo solo se ti fidi del sito. Fino ad allora il suono lo salta."),
+    button(`Autorizza ${host(ref.url)} e attiva`, () => { trust(ref.url); app.changed({ rebuild: true }); }, { class: "sm" }));
+  if (s?.error) return h("div", { class: "stack plugin-ask" }, h("strong", null, `${ref.name} non si è caricato`), h("p", { class: "muted sm" }, s.error), button("Riprova", () => { app.engine.plugins!.remove(id); app.changed({ rebuild: t }); }, { class: "sm" }));
+  if (!s?.wam) return h("p", { class: "muted sm" }, `Carico ${ref.name} da ${host(ref.url)}...`);
   return gui(s);
 }
 
@@ -73,7 +73,7 @@ function gui(s: Slot) {
   if (hit) return hit;
   const box = h("div", { class: "plugin-gui" });
   guis.set(wam, box);
-  void Promise.resolve(wam.createGui?.()).then((el) => { if (el) box.append(el); else box.append(h("p", { class: "muted sm" }, "This plugin has no controls to show.")); }, (e) => box.append(h("p", { class: "muted sm" }, `Its controls did not open: ${e instanceof Error ? e.message : e}`)));
+  void Promise.resolve(wam.createGui?.()).then((el) => { if (el) box.append(el); else box.append(h("p", { class: "muted sm" }, "Questo plugin non ha controlli da mostrare.")); }, (e) => box.append(h("p", { class: "muted sm" }, `I controlli non si sono aperti: ${e instanceof Error ? e.message : e}`)));
   // Typing in a plugin is not a shortcut of the studio.
   for (const k of ["keydown", "keyup"]) box.addEventListener(k, (e) => { if ((e.target as HTMLElement).matches?.("input, textarea, [contenteditable]")) e.stopPropagation(); });
   return box;
@@ -97,13 +97,13 @@ export function insertPlugin(k: Known, t = app.track) {
 }
 
 export function pluginDialog() {
-  const url = h("input", { type: "url", placeholder: "https://example.com/plugin/index.js", "aria-label": "Address of the plugin" }), kind = h("select", { class: "sel", "aria-label": "Kind" }, h("option", { value: "fx" }, "Effect"), h("option", { value: "inst" }, "Instrument"));
+  const url = h("input", { type: "url", placeholder: "https://example.com/plugin/index.js", "aria-label": "Indirizzo del plugin" }), kind = h("select", { class: "sel", "aria-label": "Tipo" }, h("option", { value: "fx" }, "Effect"), h("option", { value: "inst" }, "Instrument"));
   const say = h("p", { role: "alert" }), d = h("dialog", { class: "song-dialog plugin-dialog", "aria-label": "Plugins" });
   const add = (k: Known) => {
-    if (!k.instrument && !app.track) { say.textContent = "Select a track first."; return; }
+    if (!k.instrument && !app.track) { say.textContent = "Seleziona prima una traccia."; return; }
     if (!trusted(k.url)) {
-      say.replaceChildren(h("span", null, "A plugin is a program from ", h("b", null, host(k.url)), ". It can read and change everything OpenProd keeps in this browser. Add it only if you trust that site. "),
-        button(`Trust ${host(k.url)} and add ${k.name}`, () => { trust(k.url); add(k); }, { class: "sm primary" }));
+      say.replaceChildren(h("span", null, "Un plugin è un programma proveniente da ", h("b", null, host(k.url)), ". Può leggere e modificare tutto ciò che OpenProd conserva in questo browser. Aggiungilo solo se ti fidi del sito. "),
+        button(`Autorizza ${host(k.url)} e aggiungi ${k.name}`, () => { trust(k.url); add(k); }, { class: "sm primary" }));
       return;
     }
     localStorage.setItem(LIST, JSON.stringify([k, ...read<Known>(LIST).filter((x) => x.url !== k.url)].slice(0, 60)));
@@ -112,18 +112,18 @@ export function pluginDialog() {
   };
   const go = async () => {
     const v = url.value.trim();
-    if (!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)/.test(v)) { say.textContent = "Paste the full address of the plugin's index.js. It starts with https://"; return; }
+    if (!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)/.test(v)) { say.textContent = "Incolla l'indirizzo completo dell'index.js del plugin. Inizia con https://"; return; }
     add({ url: v, name: decodeURIComponent(v.replace(/\/[^/]*$/, "").split("/").pop() || "Plugin"), instrument: kind.value === "inst" });
   };
   url.onkeydown = (e) => { if (e.key === "Enter") void go(); };
   const mine = read<Known>(LIST).filter((k) => typeof k?.url === "string" && !EXAMPLES.some((e) => e.url === k.url)), row = (k: Known, about: string) => h("button", { class: "mi", onclick: () => add(k) }, h("span", null, icon(k.instrument ? "synth" : "plugin"), " ", k.name), h("span", { class: "muted xs" }, about));
-  d.append(h("div", { class: "song-line" }, h("h2", null, "Plugins"), button(icon("x"), () => d.close(), { title: "Close" })),
-    h("p", { class: "muted sm" }, "OpenProd runs plugins made for browsers, called Web Audio Modules 2. VST, AU and AAX files cannot run in any browser."),
+  d.append(h("div", { class: "song-line" }, h("h2", null, "Plugins"), button(icon("x"), () => d.close(), { title: "Chiudi" })),
+    h("p", { class: "muted sm" }, "OpenProd usa plugin per browser, chiamati Web Audio Modules 2. I file VST, AU e AAX non funzionano in nessun browser."),
     say,
-    ...(mine.length ? [h("h3", null, "Used before"), h("div", { class: "plug-list" }, ...mine.map((k) => row(k, host(k.url))))] : []),
-    h("h3", null, "Free ones to try"), h("div", { class: "plug-list" }, ...EXAMPLES.map((k) => row(k, k.about))),
-    h("h3", null, "From an address"), h("div", { class: "song-line" }, url, kind, button("Add", go, { class: "primary" })),
-    sites().length ? h("details", null, h("summary", null, "Sites you trust"), ...sites().map((s) => h("div", { class: "song-line" }, h("span", null, host(s)), button("Stop trusting", (e) => { distrust(s); (e.currentTarget as HTMLElement).parentElement!.remove(); app.engine.plugins?.prune(new Set()); app.changed({ rebuild: true }); toast(`${host(s)} is no longer trusted. Reload the page to clear what already ran.`); }, { class: "xs ghost" })))) : h("span"));
+    ...(mine.length ? [h("h3", null, "Già usati"), h("div", { class: "plug-list" }, ...mine.map((k) => row(k, host(k.url))))] : []),
+    h("h3", null, "Gratuiti da provare"), h("div", { class: "plug-list" }, ...EXAMPLES.map((k) => row(k, k.about))),
+    h("h3", null, "Da un indirizzo"), h("div", { class: "song-line" }, url, kind, button("Aggiungi", go, { class: "primary" })),
+    sites().length ? h("details", null, h("summary", null, "Siti autorizzati"), ...sites().map((s) => h("div", { class: "song-line" }, h("span", null, host(s)), button("Revoca", (e) => { distrust(s); (e.currentTarget as HTMLElement).parentElement!.remove(); app.engine.plugins?.prune(new Set()); app.changed({ rebuild: true }); toast(`${host(s)} non è più autorizzato. Ricarica la pagina per rimuovere ciò che era in esecuzione.`); }, { class: "xs ghost" })))) : h("span"));
   d.onclose = () => d.remove();
   document.body.append(d);
   d.showModal();

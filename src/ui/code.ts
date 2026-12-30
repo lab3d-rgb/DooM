@@ -52,9 +52,9 @@ export function codeView(): HTMLElement {
       if (t && ex) { t.code = ex[1]; t.instrument = ex[2] === "drums" ? { type: "drums", params: defaultDrums() } : { type: "synth", params: defaultSynth() }; app.compile(t); app.changed({ rebuild: t }); }
       app.view = "code"; app.render();
     };
-    return h("div", { class: "code-start" }, h("h2", null, "Write music as text"), h("p", { class: "muted" }, "A pattern is one short line. It plays in time with the rest of the song and changes the moment you run it."),
+    return h("div", { class: "code-start" }, h("h2", null, "Scrivi musica come testo"), h("p", { class: "muted" }, "Un pattern è una breve riga. Suona a tempo con il brano e cambia appena lo esegui."),
       h("div", { class: "code-cards" }, ...EXAMPLES.map(([name, src], i) => { const pre = h("pre", { class: "code-hl" }); pre.innerHTML = highlight(src); return h("button", { class: "code-card", onclick: () => start(i) }, h("strong", null, name), pre); })),
-      button("Add a code track", () => start(), { class: "primary" }));
+      button("Aggiungi una traccia codice", () => start(), { class: "primary" }));
   }
   const t = codeTracks.find((x) => x.id === app.selTrack) ?? codeTracks[0];
   app.selTrack = t.id;
@@ -101,12 +101,12 @@ export function codeView(): HTMLElement {
     h("div", { class: "code-main" },
       h("div", { class: "toolbar" },
         codeTracks.length > 1 ? select(t.id, codeTracks.map((x) => [x.id, x.name] as [string, string]), (v) => { app.selTrack = v; app.render(); }) : h("strong", null, t.name),
-        h("label", null, "Plays ", select(instType, [["synth", "Synth"], ["drums", "Drum machine"]], setInst)),
+        h("label", null, "Suona ", select(instType, [["synth", "Synth"], ["drums", "Drum machine"]], setInst)),
         button(h("span", null, needle(false), "Run"), run, { class: "sm primary", title: "Ctrl+Enter" }),
-        button(h("span", null, icon("stop"), "Stop"), stop, { class: "sm", title: "Ctrl+." }),
+        button(h("span", null, icon("stop"), "Ferma"), stop, { class: "sm", title: "Ctrl+." }),
         status,
-        button(h("span", null, icon("plus"), "Code track"), () => { addTrack("code"); app.view = "code"; app.render(); }, { class: "sm ghost" }),
-        select("", [["", "Examples"], ...EXAMPLES.map(([n], i) => [String(i), n] as [string, string])], (v) => {
+        button(h("span", null, icon("plus"), "Traccia codice"), () => { addTrack("code"); app.view = "code"; app.render(); }, { class: "sm ghost" }),
+        select("", [["", "Esempi"], ...EXAMPLES.map(([n], i) => [String(i), n] as [string, string])], (v) => {
           if (v === "") return;
           const [, src, kind] = EXAMPLES[Number(v)];
           app.checkpoint();
@@ -117,8 +117,8 @@ export function codeView(): HTMLElement {
           if (!app.codeErrors.has(t.id) && !app.engine.playing) app.play();
         })),
       ed, err, vis),
-    h("aside", { class: "code-ref" }, h("h3", null, "Reference"), ...REFERENCE.map(([k, v]) => h("div", null, h("div", { class: "glabel" }, k), h("code", null, v))),
-      h("p", { class: "muted sm" }, "One cycle is one bar. Code tracks go through the mixer like any other track, so effects, sends and recording all apply.")));
+    h("aside", { class: "code-ref" }, h("h3", null, "Riferimento"), ...REFERENCE.map(([k, v]) => h("div", null, h("div", { class: "glabel" }, k), h("code", null, v))),
+      h("p", { class: "muted sm" }, "Un ciclo è una battuta. Le tracce codice passano dal mixer come le altre: effetti, mandate e registrazione funzionano.")));
 }
 
 function drawPattern(c: HTMLCanvasElement, t: Track) {

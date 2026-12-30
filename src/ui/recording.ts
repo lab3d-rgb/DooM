@@ -29,11 +29,11 @@ export async function startRecord() {
   if (!t) { addTrack("audio"); t = app.track!; }
   const eng = app.engine;
   if (t.instrument.type !== "audio") {
-    if (t.code !== undefined) { toast("This track plays code. Pick another track to record on.", "error"); return; }
+    if (t.code !== undefined) { toast("Questa traccia suona codice. Scegline un'altra per registrare.", "error"); return; }
     rec.on = rec.notes = keys.rec = true; rec.track = t.id; keys.checkpointed = false;
     if (app.view === "arrange" && !eng.playing) eng.mode = "arrange";
     if (!eng.playing) app.play(); else app.render();
-    toast("Recording notes. Play the keys, pads or a MIDI keyboard.");
+    toast("Registrazione note. Suona tasti, pad o una tastiera MIDI.");
     return;
   }
   rec.busy = true;
@@ -80,7 +80,7 @@ export async function finishRecord() {
   await new Promise((r) => setTimeout(r, tk.delay * 1000 + 60));
   const buf = await tk.recorder.stop();
   const pass = time.sec(rec.start + rec.loop) - zero, beats = rec.loop ? ((now - tk.zero) / pass) * rec.loop : time.beat(zero + now - tk.zero) - rec.start;
-  if (!buf || beats < 0.25) { toast("Nothing was recorded"); app.render(); return; }
+  if (!buf || beats < 0.25) { toast("Non è stato registrato nulla"); app.render(); return; }
   const mono = t.instrument.type === "audio" && t.instrument.params.mono;
   const chans = [buf.getChannelData(0), buf.getChannelData(1)].slice(0, mono ? 1 : 2);
   const id = uid("rec"), off = tk.zero - tk.recorder.at + tk.delay;
@@ -89,7 +89,7 @@ export async function finishRecord() {
   // Looped recording: every pass becomes a take of the same clip, the last full one plays.
   const passes = rec.loop ? Math.max(1, Math.floor(beats / rec.loop + (beats % rec.loop > rec.loop / 2 ? 1 : 0))) : 1;
   const len = rec.loop && beats > rec.loop / 2 ? rec.loop : Math.max(1, Math.ceil(beats));
-  const takes: Take[] = Array.from({ length: passes }, (_, i) => ({ s: id, off: off + i * pass, name: `Take ${i + 1}` }));
+  const takes: Take[] = Array.from({ length: passes }, (_, i) => ({ s: id, off: off + i * pass, name: `Ripresa ${i + 1}` }));
   // Played over a tempo change: markers keep every bar where it was played, so the take still follows later changes.
   const bends = time.steady(rec.start, rec.start + len) === null ? [rec.start, ...time.bends(rec.start, rec.start + len), rec.start + len] : [];
   const marked: Take[] = takes.map((k) => (bends.length ? { ...k, marks: bends.map((b) => ({ b: b - rec.start, s: k.off + time.sec(b) - zero })) } : k));
@@ -98,8 +98,8 @@ export async function finishRecord() {
   if (old?.audio) {
     // Recording again over the same spot adds to its takes.
     stash(old.audio);
-    const all = old.audio.takes?.length ? old.audio.takes : [{ s: old.audio.s, off: old.audio.off, name: "Take 1", marks: old.audio.marks, fix: old.audio.fix }];
-    marked.forEach((k, i) => { k.name = `Take ${all.length + i + 1}`; });
+    const all = old.audio.takes?.length ? old.audio.takes : [{ s: old.audio.s, off: old.audio.off, name: "Ripresa 1", marks: old.audio.marks, fix: old.audio.fix }];
+    marked.forEach((k, i) => { k.name = `Ripresa ${all.length + i + 1}`; });
     old.audio.takes = [...all, ...marked];
     delete old.audio.comp;
     loadTake(old.audio, old.audio.takes.length - 1);
@@ -116,7 +116,7 @@ export async function finishRecord() {
   app.detail = "clip";
   app.engine.startBeat = rec.start;
   app.changed({ audio: true });
-  toast(passes > 1 ? `Recorded ${passes} takes. Pick the best one in the editor, or paint the best parts of each.` : "Recorded");
+  toast(passes > 1 ? `Registrate ${passes} riprese. Scegli la migliore nell'editor o seleziona le parti migliori di ognuna.` : "Registrato");
 }
 
 export function audioClip(name: string, len: number, hue: number, s: string, off = 0, bpm?: number): Clip {
@@ -129,7 +129,7 @@ export async function importAudio(files: Iterable<File>, at?: { track?: Track; b
   for (const f of files) {
     const id = uid("aud");
     let buf: AudioBuffer;
-    try { buf = await app.addSample(f, id); } catch { toast(`${f.name} could not be read as audio`, "error"); continue; }
+    try { buf = await app.addSample(f, id); } catch { toast(`Impossibile leggere ${f.name} come audio`, "error"); continue; }
     if (!done) app.checkpoint();
     let t = at?.track?.instrument.type === "audio" ? at.track : undefined;
     if (!t) { addTrack("audio", false); t = app.track!; t.name = f.name.replace(/\.[^.]+$/, "").slice(0, 24); }
@@ -171,7 +171,7 @@ export async function measureDelay(): Promise<number> {
   }
   lags.sort((a, c) => a - c);
   const mid = lags[lags.length >> 1];
-  if (lags.length < 3 || lags[lags.length - 1] - lags[0] > 0.02) throw new Error("The clicks were not heard clearly. Turn the speakers up, hold the microphone near them and try again.");
+  if (lags.length < 3 || lags[lags.length - 1] - lags[0] > 0.02) throw new Error("I clic non si sentono bene. Alza le casse, avvicina il microfono e riprova.");
   recPrefs.measured = mid;
   saveRecPrefs();
   return mid;

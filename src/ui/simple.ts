@@ -25,28 +25,28 @@ export function chooseMode(on: boolean) {
 }
 
 const paths = {
-  record: ["Record a song", "Voice and instruments", "mic"],
-  beat: ["Make a beat", "Drums and rhythm", "piano"],
-  guide: ["Produce a track", "Melody and arrangement", "sequence"],
-  sound: ["Engineer sounds", "Synths and textures", "soundwave"],
-  dj: ["DJ", "Mixing between tracks", "headphones"],
+  record: ["Registra un brano", "Voce e strumenti", "mic"],
+  beat: ["Crea un beat", "Batteria e ritmo", "piano"],
+  guide: ["Produci un brano", "Melodia e arrangiamento", "sequence"],
+  sound: ["Progetta suoni", "Synth e atmosfere", "soundwave"],
+  dj: ["DJ", "Mixa tra un brano e l'altro", "headphones"],
 } as const;
 
 export function choices(open: (route: Route, e: MouseEvent) => void) {
-  if (location.hash.startsWith("#join=")) return h("p", { class: "resume" }, "Someone invited you to work on a song together. Start the studio to join.");
+  if (location.hash.startsWith("#join=")) return h("p", { class: "resume" }, "Ti hanno invitato a lavorare insieme a un brano. Apri lo studio per partecipare.");
   let saved;
   try { saved = lastSong()?.project; } catch {
-    return h("p", { role: "alert" }, "Song storage could not be read. Export your work before leaving.");
+    return h("p", { role: "alert" }, "Impossibile leggere l'archivio dei brani. Esporta il tuo lavoro prima di uscire.");
   }
   if (saved) {
     let resume = false;
     try { resume = localStorage.getItem(modeKey) === "simple" && isBeat(saved); } catch { /* boot handles unreadable saves */ }
     return h("p", { class: "resume" }, resume
-      ? h("button", { class: "btn primary big", onclick: (e: MouseEvent) => open("resume", e) }, "Continue in Simple")
-      : "Your last project opens in Studio.");
+      ? h("button", { class: "btn primary big", onclick: (e: MouseEvent) => open("resume", e) }, "Continua in modalità Semplice")
+      : "L'ultimo progetto si apre in modalità Studio.");
   }
   return h("section", { class: "choices", "aria-labelledby": "pick-title" },
-    h("h2", { id: "pick-title" }, "What do you want to do?"),
+    h("h2", { id: "pick-title" }, "Cosa vuoi fare?"),
     h("div", { class: "entry-grid" }, (Object.keys(paths) as (keyof typeof paths)[]).map(key => {
       const [title, hint, glyph] = paths[key];
       return h("button", { class: "entry-" + key, "aria-label": title, "aria-describedby": key + "-hint", onclick: (e: MouseEvent) => open(key, e) },
@@ -56,7 +56,7 @@ export function choices(open: (route: Route, e: MouseEvent) => void) {
 
 export function modeButton() {
   return h("button", { class: "mode-btn", "data-control": "mode", onclick: () => chooseMode(!simple.active) },
-    simple.active ? "Studio" : "Simple", icon("right"));
+    simple.active ? "Studio" : "Semplice", icon("right"));
 }
 
 function edit(row: number, step: number) {
@@ -101,17 +101,17 @@ export function beatView(appearance: () => void) {
     class: "beat-group", "data-control": "group-" + i,
     "aria-pressed": narrow ? String(simple.page === i) : undefined,
     onclick: narrow ? () => { simple.page = i; app.render(); } : undefined,
-  }, "Beat " + (i + 1), narrow && h("span", { class: "beat-map", "aria-hidden": "true" },
+  }, "Tempo " + (i + 1), narrow && h("span", { class: "beat-map", "aria-hidden": "true" },
     rows.map((_, r) => [0, 1, 2, 3].map(j => h("i", { class: lit(r, i * 4 + j) ? "lit" : "" }))))));
   const grid = h("div", { class: "steps" },
-    h("div", { class: "step-numbers" }, h("span", null, "Sound"), steps.map(i => h("span", null, i + 1))),
+    h("div", { class: "step-numbers" }, h("span", null, "Suono"), steps.map(i => h("span", null, i + 1))),
     p.tracks.map((track, row) => {
       const { pitch, velocity } = rows[row];
       return h("div", { class: "beat-row", style: `--pad-color:var(--pad${row})` },
-        h("button", { class: "sound-pad", "aria-label": "Hear " + track.name, "data-control": "pad-" + row,
+        h("button", { class: "sound-pad", "aria-label": "Ascolta " + track.name, "data-control": "pad-" + row,
           onclick: () => eng.audition(track.id, pitch, velocity, 0.2) }, icon("play"), track.name),
         steps.map(i => h("button", { class: "step", "data-control": `step-${row}-${i}`,
-          "aria-label": `${track.name}, step ${i + 1}`, "aria-pressed": String(lit(row, i)),
+          "aria-label": `${track.name}, passo ${i + 1}`, "aria-pressed": String(lit(row, i)),
           onkeydown: (e: KeyboardEvent) => arrows(e, row, i), onclick: () => edit(row, i) })));
     }));
   if (eng.playing && !reducedMotion()) {
@@ -130,17 +130,17 @@ export function beatView(appearance: () => void) {
     requestAnimationFrame(tick);
   }
   return h("div", { class: "beat-page" },
-    h("header", null, wordmark(eng.playing), h("span", null, "Simple"),
-      h("button", { class: "simple-theme", title: "Appearance and themes", "aria-label": "Appearance and themes", onclick: appearance }, icon("palette")), modeButton()),
+    h("header", null, wordmark(eng.playing), h("span", null, "Semplice"),
+      h("button", { class: "simple-theme", title: "Aspetto e temi", "aria-label": "Aspetto e temi", onclick: appearance }, icon("palette")), modeButton()),
     songBar(),
     h("main", null,
-      h("div", { class: "beat-title" }, h("h1", null, "Beat grid"),
-        h("button", { class: "undo-beat", "data-control": "undo-beat", disabled: !app.canUndo, onclick: () => app.undo() }, icon("undo"), "Undo")),
-      h("section", { class: "sequencer", "aria-label": "One bar drum loop" },
+      h("div", { class: "beat-title" }, h("h1", null, "Griglia ritmica"),
+        h("button", { class: "undo-beat", "data-control": "undo-beat", disabled: !app.canUndo, onclick: () => app.undo() }, icon("undo"), "Annulla")),
+      h("section", { class: "sequencer", "aria-label": "Loop di batteria di una battuta" },
         h("div", { class: "beat-tools" },
           h("button", { class: "beat-play play", "data-control": "beat-play", onclick: () => app.toggle() },
-            needle(eng.playing), eng.playing ? "Stop" : "Play"),
-          h("span", null, p.bpm + " BPM"), h("span", null, "16 steps")),
+            needle(eng.playing), eng.playing ? "Ferma" : "Avvia"),
+          h("span", null, p.bpm + " BPM"), h("span", null, "16 passi")),
         h("div", { class: "beat-groups" }, beats), grid),
-      h("p", null, "Tap a step to add or remove a hit. Tap a sound to hear it.")));
+      h("p", null, "Tocca un passo per aggiungere o togliere un colpo. Tocca un suono per ascoltarlo.")));
 }
