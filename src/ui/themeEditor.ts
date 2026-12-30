@@ -23,49 +23,49 @@ export function themePanel(close: () => void): HTMLElement {
   const swatches = h("div", null, ...groups0.map((g) => h("div", null, h("div", { class: "glabel" }, g), h("div", { class: "th-presets" }, ...PRESETS.filter((p) => (p.group ?? "OpenProd") === g).map(swatch)))));
   const setA = <K extends keyof A11y>(k: K, v: A11y[K]) => { a11y[k] = v; applyTheme(structuredClone(theme())); applyA11y(); app.render(); };
   const access = h("section", { class: "th-a11y" },
-    h("div", { class: "glabel" }, "Accessibility"),
+    h("div", { class: "glabel" }, "Accessibilità"),
     h("div", { class: "row gap" },
-      h("label", { class: "th-range" }, h("span", null, "Color vision"), select(a11y.vision, [["normal", "Standard colors"], ["redgreen", "Red-green safe (deuteranopia, protanopia)"], ["blueyellow", "Blue-yellow safe (tritanopia)"], ["mono", "Monochrome"]], (v) => setA("vision", v))),
-      button("Reduce motion", () => setA("motion", a11y.motion === "reduce" ? "auto" : "reduce"), { class: `sm ${a11y.motion === "reduce" ? "on" : ""}`, title: "Stops spinning records, flashes and slides. Follows your system setting either way" }),
-      button("Strong focus rings", () => setA("focus", !a11y.focus), { class: `sm ${a11y.focus ? "on" : ""}`, title: "Thick outlines on the focused control, for keyboard use" }),
-      button("Underline links", () => setA("underline", !a11y.underline), { class: `sm ${a11y.underline ? "on" : ""}` })),
-    h("p", { class: "muted xs" }, "Every control works from the keyboard (Tab, arrows, Enter) and has a label for screen readers. For larger text and targets, raise Text size and Density above, or pick High Contrast."));
+      h("label", { class: "th-range" }, h("span", null, "Percezione dei colori"), select(a11y.vision, [["normal", "Colori standard"], ["redgreen", "Per rosso-verde (deuteranopia, protanopia)"], ["blueyellow", "Per blu-giallo (tritanopia)"], ["mono", "Monocromatico"]], (v) => setA("vision", v))),
+      button("Riduci animazioni", () => setA("motion", a11y.motion === "reduce" ? "auto" : "reduce"), { class: `sm ${a11y.motion === "reduce" ? "on" : ""}`, title: "Ferma dischi rotanti, lampeggi e scorrimenti. Segue comunque l'impostazione di sistema" }),
+      button("Evidenzia il focus", () => setA("focus", !a11y.focus), { class: `sm ${a11y.focus ? "on" : ""}`, title: "Bordi spessi sul controllo attivo, per l'uso da tastiera" }),
+      button("Sottolinea i link", () => setA("underline", !a11y.underline), { class: `sm ${a11y.underline ? "on" : ""}` })),
+    h("p", { class: "muted xs" }, "Ogni controllo funziona da tastiera (Tab, frecce, Invio) e ha un'etichetta per gli screen reader. Per testi e pulsanti più grandi aumenta Dimensione testo e Densità, o scegli High Contrast."));
 
   const groups = COLOR_GROUPS.map(([g, keys]) => h("div", { class: "th-group" }, h("div", { class: "glabel" }, g),
     ...keys.map(([k, label]) => h("label", { class: "th-color" },
-      h("input", { type: "color", value: t.colors[k], oninput: (e: Event) => update((x) => { x.colors[k] = (e.target as HTMLInputElement).value; x.name = "Custom"; }) }),
+      h("input", { type: "color", value: t.colors[k], oninput: (e: Event) => update((x) => { x.colors[k] = (e.target as HTMLInputElement).value; x.name = "Personalizzato"; }) }),
       h("span", null, label)))));
 
   return h("div", { class: "modal", onclick: (e: Event) => { if (e.target === e.currentTarget) close(); } },
     h("div", { class: "sheet wide" },
-      h("header", null, h("h2", null, "Appearance"), button(icon("x"), close, { class: "ghost", title: "Close" })),
+      h("header", null, h("h2", null, "Aspetto"), button(icon("x"), close, { class: "ghost", title: "Chiudi" })),
       h("section", { class: "th-scroll" }, swatches),
       access,
       h("section", { class: "th-cols" },
         h("div", null,
-          h("div", { class: "glabel" }, "Surface"),
+          h("div", { class: "glabel" }, "Superficie"),
           h("div", { class: "row th-style" },
-            button("Glass", () => { update((x) => { x.style = "glass"; }); app.render(); }, { class: `sm ${t.style === "glass" ? "on" : ""}`, title: "See-through panels over a soft glow" }),
-            button("Solid", () => { update((x) => { x.style = "solid"; }); app.render(); }, { class: `sm ${t.style === "solid" ? "on" : ""}`, title: "Flat, opaque panels" })),
-          t.style === "glass" ? range("Opacity", t.opacity, 0.3, 0.95, 0.01, (v) => `${Math.round(v * 100)}%`, (v) => { t.opacity = v; }) : null,
-          t.style === "glass" ? range("Glow", t.glow, 0, 1, 0.01, (v) => `${Math.round(v * 100)}%`, (v) => { t.glow = v; }) : null,
-          h("div", { class: "glabel" }, "Layout"),
-          range("Text size", t.size, 10, 18, 0.5, (v) => `${v}px`, (v) => { t.size = v; }),
-          range("Density", t.density, 0.75, 1.4, 0.05, (v) => (v < 0.9 ? "Compact" : v > 1.15 ? "Touch" : "Normal"), (v) => { t.density = v; }),
-          range("Corners", t.radius, 0, 14, 1, (v) => `${v}px`, (v) => { t.radius = v; }),
-          h("label", { class: "th-range" }, h("span", null, "Font"), select(t.font, [["system", "System"], ["rounded", "Rounded"], ["condensed", "Condensed"], ["mono", "Monospace"]], (v) => { update((x) => { x.font = v; }); })),
-          h("div", { class: "glabel" }, "Clip colors"),
-          range("Saturation", t.clipSat, 0, 100, 1, (v) => `${v}%`, (v) => { t.clipSat = v; }),
-          range("Brightness", t.clipLight, 15, 85, 1, (v) => `${v}%`, (v) => { t.clipLight = v; })),
+            button("Vetro", () => { update((x) => { x.style = "glass"; }); app.render(); }, { class: `sm ${t.style === "glass" ? "on" : ""}`, title: "Pannelli trasparenti su un bagliore tenue" }),
+            button("Pieno", () => { update((x) => { x.style = "solid"; }); app.render(); }, { class: `sm ${t.style === "solid" ? "on" : ""}`, title: "Pannelli piatti e opachi" })),
+          t.style === "glass" ? range("Opacità", t.opacity, 0.3, 0.95, 0.01, (v) => `${Math.round(v * 100)}%`, (v) => { t.opacity = v; }) : null,
+          t.style === "glass" ? range("Bagliore", t.glow, 0, 1, 0.01, (v) => `${Math.round(v * 100)}%`, (v) => { t.glow = v; }) : null,
+          h("div", { class: "glabel" }, "Disposizione"),
+          range("Dimensione testo", t.size, 10, 18, 0.5, (v) => `${v}px`, (v) => { t.size = v; }),
+          range("Densità", t.density, 0.75, 1.4, 0.05, (v) => (v < 0.9 ? "Compatta" : v > 1.15 ? "Tocco" : "Normale"), (v) => { t.density = v; }),
+          range("Angoli", t.radius, 0, 14, 1, (v) => `${v}px`, (v) => { t.radius = v; }),
+          h("label", { class: "th-range" }, h("span", null, "Carattere"), select(t.font, [["system", "Sistema"], ["rounded", "Arrotondato"], ["condensed", "Condensato"], ["mono", "Monospace"]], (v) => { update((x) => { x.font = v; }); })),
+          h("div", { class: "glabel" }, "Colori delle clip"),
+          range("Saturazione", t.clipSat, 0, 100, 1, (v) => `${v}%`, (v) => { t.clipSat = v; }),
+          range("Luminosità", t.clipLight, 15, 85, 1, (v) => `${v}%`, (v) => { t.clipLight = v; })),
         h("div", { class: "th-colors" }, ...groups)),
       h("section", { class: "row gap" },
-        button("Export theme", () => download(`${theme().name.toLowerCase().replace(/\W+/g, "-") || "theme"}.openprod-theme.json`, JSON.stringify(theme(), null, 2), "application/json"), { class: "sm" }),
-        button("Import theme", async () => {
+        button("Esporta tema", () => download(`${theme().name.toLowerCase().replace(/\W+/g, "-") || "theme"}.openprod-theme.json`, JSON.stringify(theme(), null, 2), "application/json"), { class: "sm" }),
+        button("Importa tema", async () => {
           const [f] = await pickFile(".json,application/json");
           if (!f) return;
-          try { applyTheme(sanitize(JSON.parse(await f.text()))); app.render(); toast("Theme loaded"); } catch { toast("That file is not a theme", "error"); }
+          try { applyTheme(sanitize(JSON.parse(await f.text()))); app.render(); toast("Tema caricato"); } catch { toast("Il file non è un tema", "error"); }
         }, { class: "sm" }),
-        button(`Reset to ${PRESETS[0].name}`, () => { applyTheme(structuredClone(PRESETS[0])); app.render(); }, { class: "sm ghost" }),
-        h("span", { class: "muted xs grow" }, "Themes are saved in this browser. Export one to share it."),
-        button("Done", close, { class: "sm primary" }))));
+        button(`Ripristina ${PRESETS[0].name}`, () => { applyTheme(structuredClone(PRESETS[0])); app.render(); }, { class: "sm ghost" }),
+        h("span", { class: "muted xs grow" }, "I temi sono salvati in questo browser. Esportane uno per condividerlo."),
+        button("Fatto", close, { class: "sm primary" }))));
 }
